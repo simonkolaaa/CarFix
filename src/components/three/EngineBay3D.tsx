@@ -29,8 +29,8 @@ interface EngineBay3DProps {
   running: boolean;
 }
 
-// Coordinate percentuali calibrate esattamente sopra la foto ufficiale Electude (./simulator/electude-bay.jpg)
-const ELECTUDE_PIN_COORDS: Record<EnginePartId, { x: number; y: number }> = {
+// Coordinate percentuali calibrate sopra la Vista Vano Motore (./simulator/engine-bay.jpg)
+const ENGINE_BAY_PIN_COORDS: Record<EnginePartId, { x: number; y: number }> = {
   coils: { x: 43, y: 51 }, // 4 bobine nere con connettori colorati
   block: { x: 35, y: 55 }, // Testata & monoblocco in alluminio
   timing: { x: 25, y: 56 }, // Lato distribuzione / cinghia servizi a sinistra
@@ -41,7 +41,7 @@ const ELECTUDE_PIN_COORDS: Record<EnginePartId, { x: number; y: number }> = {
   battery: { x: 75, y: 70 }, // Batteria blu 12V in basso a destra
 };
 
-const PIN_ORDER = Object.keys(ELECTUDE_PIN_COORDS) as EnginePartId[];
+const PIN_ORDER = Object.keys(ENGINE_BAY_PIN_COORDS) as EnginePartId[];
 
 export function EngineBay3D({
   vehicle,
@@ -58,7 +58,7 @@ export function EngineBay3D({
 }: EngineBay3DProps) {
   const [hoveredPart, setHoveredPart] = useState<EnginePartId | null>(null);
   const partSpecs = getPartSpecsForVehicle(vehicle, engine, powertrainLayout);
-  const selectedCoord = ELECTUDE_PIN_COORDS[selectedPart];
+  const selectedCoord = ENGINE_BAY_PIN_COORDS[selectedPart];
 
   const hasMisfire =
     running && (partStates.coils.faulty || partStates.coils.disconnected || partStates.coils.removed);
@@ -82,7 +82,7 @@ export function EngineBay3D({
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#4d4e50]">
-      {/* Container quadrato centrato sull'immagine esatta Electude */}
+      {/* Container quadrato centrato sulla vista vano motore */}
       <div
         className={`relative aspect-square h-full max-h-full max-w-full select-none transition-transform duration-500 ease-out ${
           hasMisfire ? 'animate-pulse' : ''
@@ -97,7 +97,7 @@ export function EngineBay3D({
         }}
       >
         <img
-          src="./simulator/electude-bay.jpg"
+          src="./simulator/engine-bay.jpg"
           alt="Vista Vano Motore Fotorealistica"
           className="h-full w-full object-cover"
           draggable={false}
@@ -177,7 +177,7 @@ export function EngineBay3D({
         {/* Maschere componenti smontati */}
         {PIN_ORDER.map((id) => {
           if (!partStates[id].removed) return null;
-          const coord = ELECTUDE_PIN_COORDS[id];
+          const coord = ENGINE_BAY_PIN_COORDS[id];
           return (
             <div
               key={`rem-${id}`}
@@ -230,7 +230,7 @@ export function EngineBay3D({
 
         {/* Hotspot interattivi discreti e precisi sui componenti reali della foto */}
         {PIN_ORDER.map((id, idx) => {
-          const coord = ELECTUDE_PIN_COORDS[id];
+          const coord = ENGINE_BAY_PIN_COORDS[id];
           const st = partStates[id];
           const isSelected = selectedPart === id;
           const isHovered = hoveredPart === id;

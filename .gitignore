@@ -8,6 +8,7 @@ dist-ssr/
 .env
 .env.*
 !.env.example
+.agents/
 .vscode/*
 !.vscode/extensions.json
 .DS_Store

@@ -40,14 +40,16 @@ jobs:
         run: npm run build
 
       - name: Install Playwright Chromium for E2E smoke tests
-        run: npx --yes playwright@1.51.1 install --with-deps chromium
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
 
       - name: Run Playwright E2E smoke tests (Mobile 390x844, GDPR & Golf V R32)
         run: |
           npx vite preview --port 4173 --host 127.0.0.1 --strictPort &
           SERVER_PID=$!
           npx --yes wait-on http://127.0.0.1:4173 --timeout 20000
-          npx --yes -p playwright@1.51.1 node tests/e2e-smoke.mjs http://127.0.0.1:4173/
+          node tests/e2e-smoke.mjs http://127.0.0.1:4173/
           kill $SERVER_PID || true
 
       - name: Setup Pages
