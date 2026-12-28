@@ -11,6 +11,79 @@ export interface RecommendedModItem {
   estimatedNmGainAvg: number;
 }
 
+const BIG_BRAKE_OEM_KEYWORDS = [
+  'r32',
+  'quadrifoglio',
+  'rs3',
+  'tt rs',
+  'r8',
+  '911',
+  'taycan',
+  'cayenne turbo gt',
+  'hurac',
+  'aventador',
+  'urus',
+  'chiron',
+  'continental gt',
+  '458',
+  '488',
+  'competizione',
+  'm2 ',
+  'm4 ',
+  'c63',
+  'a 45',
+  'blackwing',
+  'hellcat',
+  'trx',
+  'corvette',
+  'plaid',
+  'gt-r',
+  'nismo',
+  'focus rs',
+  'gr yaris',
+  'evo ix',
+  'sti',
+];
+
+/**
+ * Evita di consigliare modifiche già presenti di serie (OEM) sull'allestimento scelto.
+ */
+export function isAlreadyOemMod(mod: RealModSpec, vehicle: VehicleModel): boolean {
+  const haystack = `${vehicle.id} ${vehicle.brand} ${vehicle.model} ${vehicle.generation}`.toLowerCase();
+
+  if (mod.excludeTrims?.some((kw) => haystack.includes(kw.toLowerCase()))) {
+    return true;
+  }
+
+  // Scarico centrale R32 è già di serie sulle Golf R32 (Mk4 e Mk5)
+  if (mod.id === 'scarico-r32-golf5' && (haystack.includes('r32') || vehicle.id.endsWith('-r32'))) {
+    return true;
+  }
+
+  // Impianto freni 312 mm / Brembo base è già superato o di serie su sportive/supercar OEM Brembo
+  if (
+    mod.id === 'freni-312-brembo' &&
+    BIG_BRAKE_OEM_KEYWORDS.some((kw) => haystack.includes(kw))
+  ) {
+    return true;
+  }
+
+  // Spoiler Clubsport già presente su versioni Clubsport / GT3 / SVJ / Pista / RS
+  if (
+    mod.visualPatch?.spoiler &&
+    (haystack.includes('clubsport') ||
+      haystack.includes('svj') ||
+      haystack.includes('pista') ||
+      haystack.includes('type r') ||
+      haystack.includes('sti') ||
+      haystack.includes('evo ix'))
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 export function getRecommendedModsForVehicle(
   vehicle: VehicleModel,
   engine: EngineWiki,
@@ -20,6 +93,8 @@ export function getRecommendedModsForVehicle(
   for (const mod of MODS_CATALOG) {
     if (!mod.compatibleFuels.includes(engine.fuelType)) continue;
     if (!mod.compatibleGroups.includes(vehicle.group)) continue;
+    if (isAlreadyOemMod(mod, vehicle)) continue;
+
     if (
       mod.id === 'scarico-r32-golf5' &&
       !vehicle.model.toLowerCase().includes('golf') &&
@@ -39,7 +114,6 @@ export function getRecommendedModsForVehicle(
       score += 12;
     }
 
-    // Adattamento specifico per modello & codice motore reale!
     const modelLower = vehicle.model.toLowerCase();
     const isGolfV = vehicle.id.startsWith('vw-golf-5');
     const isGolf = modelLower.includes('golf') || modelLower.includes('a3');
@@ -61,7 +135,7 @@ export function getRecommendedModsForVehicle(
         score = 98;
         tailoredReason = `Consiglio d'oro per ${engine.code}: se il tuo basamento è BXE/BLS o K9K, protegge il motore prima di qualsiasi rimappa!`;
       } else {
-        continue; // non pertinente ad altri motori
+        continue;
       }
     }
 
@@ -85,7 +159,21 @@ export function getRecommendedModsForVehicle(
         safetyNote =
           'ATTENZIONE sul 1.2 PureTech: prima controlla spessore cinghia a bagno d’olio e succhieruola!';
         tailoredReason = 'Guadagno modesto (+15/20 CV) ma prioritario fare manutenzione preventiva prima.';
-      } else if (engine.fuelType === 'Diesel' || engine.id.includes('ea888') || engine.id.includes('tjet') || engine.id.includes('20-turbo')) {
+      } else if (
+        engine.id === 'vag-32-vr6-r32' ||
+        engine.id === 'honda-k20' ||
+        engine.id === 'mazda-skyactiv-g' ||
+        engine.id === 'fiat-12-fire'
+      ) {
+        // Su motori aspirati la rimappa ECU rende molto meno rispetto a turbo/diesel
+        score = 62;
+        tailoredReason = `Su motore aspirato (${engine.code}) la calibrazione ECU ottimizza risposta acceleratore e limitatore (+8–14 CV reali, abbinabile a scarico e aspirazione).`;
+      } else if (
+        engine.fuelType === 'Diesel' ||
+        engine.id.includes('ea888') ||
+        engine.id.includes('tjet') ||
+        engine.id.includes('20-turbo')
+      ) {
         score = 96;
         tailoredReason = `Miglior rapporto € / cavalli per ${vehicle.brand} ${vehicle.model}: +${mod.hpGainMin}–${mod.hpGainMax} CV e +${mod.nmGainMin}–${mod.nmGainMax} Nm reali.`;
       }
@@ -119,7 +207,7 @@ export function getRecommendedModsForVehicle(
 
     results.push({
       mod,
-      matchScore: Math.min(100, Math.max(10, score)),
+      matchScore: Math.min(99, score),
       isTopPick: score >= 85,
       tailoredReason,
       safetyNote,

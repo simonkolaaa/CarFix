@@ -16,11 +16,22 @@
 }
 
 html,
-body {
+body,
+#root {
   background-color: var(--bg-obsidian);
   color: #f4f4f6;
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Evita auto-zoom di iOS Safari sui campi form (< 16px) su viewport mobile */
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 .font-display {
@@ -55,8 +66,17 @@ body {
 }
 
 .hero-title-clamp {
-  font-size: clamp(2rem, 4.4vw, 4.1rem);
-  line-height: 0.98;
+  font-size: clamp(1.75rem, 4.4vw, 4.1rem);
+  line-height: 1.04;
+}
+
+/* Nasconde scrollbar su barre orizzontali touch */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Custom sleek dark scrollbar */
@@ -89,4 +109,83 @@ body {
 
 .animate-smoke-drift {
   animation: smokeDrift 5s ease-in-out infinite alternate;
+}
+
+/* Tema Dark Motorsport per Tutorial Guidato driver.js (z-[320]) */
+.driver-overlay {
+  z-index: 310 !important;
+}
+.driver-active-element {
+  z-index: 315 !important;
+}
+.driver-popover.carfix-driver-popover {
+  z-index: 320 !important;
+  max-width: min(92vw, 390px) !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(34, 211, 238, 0.35) !important;
+  background: linear-gradient(155deg, rgba(16, 18, 26, 0.97), rgba(8, 8, 12, 0.98)) !important;
+  color: #f4f4f6 !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06) inset !important;
+  padding: 18px !important;
+}
+.driver-popover.carfix-driver-popover .driver-popover-title {
+  font-family: var(--font-display) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.02em !important;
+}
+.driver-popover.carfix-driver-popover .driver-popover-description {
+  font-family: var(--font-sans) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.5 !important;
+  color: #d4d4d8 !important;
+  margin-top: 8px !important;
+}
+.driver-popover.carfix-driver-popover .driver-popover-progress-text {
+  font-family: var(--font-mono) !important;
+  font-size: 0.7rem !important;
+  color: #22d3ee !important;
+}
+.driver-popover.carfix-driver-popover .driver-popover-footer {
+  margin-top: 14px !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.driver-popover.carfix-driver-popover button.driver-popover-next-btn {
+  background: linear-gradient(90deg, #22d3ee, #3b82f6) !important;
+  color: #050508 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 7px 14px !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  min-height: 36px !important;
+}
+.driver-popover.carfix-driver-popover button.driver-popover-prev-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e4e4e7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  padding: 7px 12px !important;
+  font-size: 0.75rem !important;
+  text-shadow: none !important;
+  min-height: 36px !important;
+}
+.driver-popover.carfix-driver-popover .driver-popover-close-btn {
+  color: #a1a1aa !important;
+}
+.driver-popover.carfix-driver-popover .carfix-tour-dismiss-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #a1a1aa !important;
+  font-size: 0.72rem !important;
+  text-decoration: underline !important;
+  cursor: pointer !important;
+  padding: 4px 6px !important;
+  margin-right: auto !important;
+}
+.driver-popover.carfix-driver-popover .carfix-tour-dismiss-btn:hover {
+  color: #f4f4f6 !important;
 }

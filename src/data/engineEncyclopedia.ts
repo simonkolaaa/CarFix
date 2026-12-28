@@ -133,10 +133,10 @@ export function getEngineDeepSpecs(engine: EngineWiki): EngineDeepSpecs {
   const isWetBeltPuretech = engine.id === 'stellantis-12-puretech';
   return {
     distributionType: isWetBeltPuretech
-      ? 'ATTENZIONE: Cinghia a bagno d’olio (controllare spessore a ogni tagliando con calibro!)'
+      ? 'ATTENZIONE: Cinghia a bagno d’olio (far verificare stato e larghezza con l’apposita dima ad ogni tagliando o ogni 5–10.000 km)'
       : 'Cinghia dentata a secco o Catena di distribuzione (verifica tenditore su TSI Gen1/Gen2)',
     oilSpecAndCapacity: isWetBeltPuretech
-      ? '0W-20 / 0W-30 PSA B71 2312/2010 tassativo ogni 10.000 km · 3.5 L'
+      ? '5W-30 specifica Stellantis FPW9.55535/03 tassativo max ogni 10.000 km · 3.5 L'
       : '5W-40 / 0W-40 sintetico di alta qualità (es. Mobil1/Motul) se uso sportivo · 4.0 – 5.7 L',
     realFuelConsumption: peakHp >= 230
       ? '8.5 – 12.5 km/l reali (dipende dal piede destro!)'
@@ -150,7 +150,7 @@ export function getEngineDeepSpecs(engine: EngineWiki): EngineDeepSpecs {
       'Avviamento a freddo a cofano aperto: zero sferragliamenti metallici di catena o variatore di fase.',
       'Controllo visivo vaso espansione e tappo olio (niente "maionese" emulsione acqua/olio).',
       isWetBeltPuretech
-        ? 'Su 1.2 PureTech guarda dentro il tappo olio con la torcia: se la cinghia è sfilacciata o screpolata va fermata subito!'
+        ? 'Su 1.2 PureTech verifica fatture olio FPW9.55535 ogni 10.000 km e fai misurare la cinghia con la dima ufficiale prima di acquistare.'
         : 'Sui turbo iniezione diretta chiedi se è stata pulita aspirazione/valvole e verificato eventuale consumo olio.',
       'Prova affondo in 3ª marcia da 2.500 a 6.000 giri: erogazione fluida senza tagli né strappi da bobine.',
       'Verifica fatture tagliandi ravvicinati (10–15.000 km, non ogni 30.000 km!).',

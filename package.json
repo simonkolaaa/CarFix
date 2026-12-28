@@ -12,11 +12,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@imgly/background-removal": "^1.7.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.0",
+    "@fontsource/space-grotesk": "^6.0.0",
+    "@fontsource/syne": "^6.0.0",
     "@react-three/drei": "^10.0.8",
     "@react-three/fiber": "^9.1.0",
-    "@tensorflow-models/coco-ssd": "^2.2.3",
-    "@tensorflow/tfjs": "^4.22.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "driver.js": "^1.14.0",
     "framer-motion": "^12.4.0",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",

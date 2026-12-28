@@ -25,6 +25,22 @@ export type VerdictTier = 'hall_of_fame' | 'solid' | 'hall_of_shame';
 
 export type FuelType = 'Diesel' | 'Benzina' | 'Ibrido' | 'Elettrico' | 'GPL/Metano';
 
+export type EngineLayout =
+  | 'L3'
+  | 'L4'
+  | 'L5'
+  | 'L6'
+  | 'V6'
+  | 'V8'
+  | 'V10'
+  | 'V12'
+  | 'W16'
+  | 'Boxer4'
+  | 'Flat6'
+  | 'EV';
+
+export type EngineAspiration = 'aspirato' | 'turbo' | 'biturbo' | 'volumetrico' | 'ev';
+
 export type HotspotKey = 'engine' | 'wheels' | 'exhaust' | 'suspension';
 
 export type RimStyleId =
@@ -97,6 +113,10 @@ export interface EngineWiki {
   fuelType: FuelType;
   verdictTier: VerdictTier;
   reliabilityScore: number; // 0-100
+  /** Titolo esatto su Wikipedia IT dell'auto iconica che monta realmente questo motore. */
+  symbolicVehicleTitle: string;
+  /** Secondo titolo Wikipedia coerente col medesimo motore/marchio se il primo non risponde. */
+  symbolicVehicleFallbackTitle?: string;
   tagline: string;
   ironicSummary: string;
   forumConsensus: string;
@@ -109,6 +129,7 @@ export interface EngineWiki {
 
 export interface VehicleModel {
   id: string;
+  chassisId: string;
   brand: string;
   group: ManufacturerGroup;
   originRegion: OriginRegion;
@@ -118,9 +139,15 @@ export interface VehicleModel {
   bodyArchetype: BodyArchetype;
   euroClass: EuroClass;
   engineId: string;
+  engineLayout: EngineLayout;
+  cylinders: number;
+  aspiration: EngineAspiration;
   powerHp: number;
   torqueNm: number;
+  zeroToHundredSec?: number;
   defaultColor: string;
+  wikiSlug: string;
+  soldInUsa: boolean;
   nhtsaMake: string;
   nhtsaModel: string;
   nhtsaYear: number;
@@ -159,6 +186,7 @@ export interface RealModSpec {
   compatibleGroups: ManufacturerGroup[];
   compatibleFuels: FuelType[];
   recommendedEngineIds?: string[];
+  excludeTrims?: string[];
   hpGainMin: number;
   hpGainMax: number;
   nmGainMin: number;
@@ -281,4 +309,4 @@ export interface RecallItem {
   remedy: string;
 }
 
-export type AppRoute = 'showroom' | 'garage' | 'simulator' | 'wiki' | 'euro' | 'community';
+export type AppRoute = 'showroom' | 'compare' | 'garage' | 'simulator' | 'wiki' | 'euro' | 'community';

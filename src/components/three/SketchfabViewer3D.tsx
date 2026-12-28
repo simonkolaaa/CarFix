@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Globe, Loader2, Sparkles } from 'lucide-react';
+import {
+  Box,
+  Car,
+  Hand,
+  Loader2,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import {
   DEFAULT_VISUAL_MODS,
   type VehicleModel,
@@ -7,14 +15,15 @@ import {
 } from '../../core/types';
 import {
   buildSketchfabEmbedUrl,
-  getPreferredModelIndex,
   hexToLinearRgb,
   loadSketchfabViewerSdk,
-  searchSketchfabModelsForVehicle,
-  type SketchfabCarModel,
   type SketchfabMaterial,
   type SketchfabViewerApi,
 } from '../../services/sketchfabApi';
+import { resolveVehicle3DAsset } from '../../data/chassisModels';
+import type { LiveWikiSummary } from '../../services/vehicleWikiApi';
+import { useConsentStore } from '../../state/useConsentStore';
+import { StudioPhotoFallback } from './StudioPhotoFallback';
 
 interface SketchfabViewer3DProps {
   vehicle: VehicleModel;
@@ -22,6 +31,8 @@ interface SketchfabViewer3DProps {
   paintAppliedNonce?: number;
   visualMods?: VisualModsConfig;
   compact?: boolean;
+  liveWiki?: LiveWikiSummary | null;
+  onOpenSimulator?: (vehicleId: string) => void;
 }
 
 const RIM_HEX: Record<VisualModsConfig['rimFinish'], string> = {
@@ -130,11 +141,15 @@ export function SketchfabViewer3D({
   paintAppliedNonce = 0,
   visualMods = DEFAULT_VISUAL_MODS,
   compact = false,
+  liveWiki = null,
+  onOpenSimulator,
 }: SketchfabViewer3DProps) {
-  const [models, setModels] = useState<SketchfabCarModel[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [fromApi, setFromApi] = useState(false);
+  const asset = resolveVehicle3DAsset(vehicle);
+  const { consent, revocationNonce, setSketchfabRemembered } = useConsentStore();
+  const [oneTimeUnlocked, setOneTimeUnlocked] = useState(false);
+  const [rememberChoice, setRememberChoice] = useState(false);
+  const [touchInteractive, setTouchInteractive] = useState(false);
+  const [sdkReady, setSdkReady] = useState(false);
   const [sdkFallbackEmbed, setSdkFallbackEmbed] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -142,49 +157,35 @@ export function SketchfabViewer3D({
   const materialsRef = useRef<SketchfabMaterial[]>([]);
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-
-    searchSketchfabModelsForVehicle(vehicle).then((res) => {
-      if (!active) return;
-      setModels(res.models);
-      setFromApi(res.fromApi);
-      setActiveIndex(getPreferredModelIndex(res.models, visualMods));
-      setLoading(false);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [vehicle]);
-
-  useEffect(() => {
-    if (models.length <= 1) return;
-    const preferred = getPreferredModelIndex(models, visualMods);
-    if (preferred !== 0) {
-      setActiveIndex(preferred);
+    if (revocationNonce > 0) {
+      setOneTimeUnlocked(false);
+      apiRef.current = null;
+      materialsRef.current = [];
     }
-  }, [visualMods.exhaustStyle, visualMods.spoiler, visualMods.lowered, models]);
+  }, [revocationNonce]);
 
-  const current = models[activeIndex] ?? null;
+  const isConsented = consent.sketchfabRemembered || oneTimeUnlocked;
+  const uid = asset.kind === 'sketchfab' ? asset.sketchfabUid ?? null : null;
 
   useEffect(() => {
-    if (!current || !iframeRef.current) return;
+    if (!isConsented || !uid || !iframeRef.current) return;
     let cancelled = false;
     apiRef.current = null;
     materialsRef.current = [];
+    setSdkReady(false);
     setSdkFallbackEmbed(false);
 
     loadSketchfabViewerSdk().then((SketchfabCtor) => {
       if (cancelled || !iframeRef.current) return;
       if (!SketchfabCtor) {
         setSdkFallbackEmbed(true);
+        setSdkReady(true);
         return;
       }
 
       try {
         const client = new SketchfabCtor('1.12.1', iframeRef.current);
-        client.init(current.uid, {
+        client.init(uid, {
           autostart: 1,
           preload: 1,
           transparent: 1,
@@ -208,11 +209,11 @@ export function SketchfabViewer3D({
             api.start();
             api.addEventListener('viewerready', () => {
               if (cancelled) return;
-              // Forza lo sfondo dello studio esattamente uguale a #060609 (niente rettangoli grigi!)
+              setSdkReady(true);
               try {
                 api.setBackground?.({ color: [0.024, 0.024, 0.036], enable: 'fixed' });
               } catch {
-                // ignore if scene locks background
+                // ignore
               }
               api.getMaterialList((err, mats) => {
                 if (!err && Array.isArray(mats)) {
@@ -229,21 +230,27 @@ export function SketchfabViewer3D({
             });
           },
           error: () => {
-            if (!cancelled) setSdkFallbackEmbed(true);
+            if (!cancelled) {
+              setSdkFallbackEmbed(true);
+              setSdkReady(true);
+            }
           },
         });
       } catch {
         setSdkFallbackEmbed(true);
+        setSdkReady(true);
       }
     });
 
     return () => {
       cancelled = true;
+      apiRef.current = null;
+      materialsRef.current = [];
     };
-  }, [current?.uid]);
+  }, [isConsented, uid]);
 
   useEffect(() => {
-    if (!apiRef.current || materialsRef.current.length === 0) return;
+    if (!isConsented || !apiRef.current || materialsRef.current.length === 0) return;
     applyMaterialsToViewer(
       apiRef.current,
       materialsRef.current,
@@ -252,6 +259,7 @@ export function SketchfabViewer3D({
       visualMods,
     );
   }, [
+    isConsented,
     paintHex,
     paintAppliedNonce,
     visualMods.rimFinish,
@@ -260,98 +268,174 @@ export function SketchfabViewer3D({
     visualMods.tintedGlass,
   ]);
 
+  // Priorità 3: Fallback Studio Foto HD per chassisId senza modello 3D integro
+  if (asset.kind === 'foto-fallback' || !uid) {
+    return (
+      <StudioPhotoFallback
+        vehicle={vehicle}
+        paintHex={paintHex}
+        liveWiki={liveWiki}
+        onOpenSimulator={onOpenSimulator}
+      />
+    );
+  }
+
+  const handleLoadClick = () => {
+    if (rememberChoice) {
+      setSketchfabRemembered(true);
+    } else {
+      setOneTimeUnlocked(true);
+    }
+  };
+
+  const accentColor = paintHex || vehicle.defaultColor || '#22d3ee';
+
   const activeModBadges: string[] = [];
   if (visualMods.exhaustStyle === 'r32_center') activeModBadges.push('Scarico R32');
   if (visualMods.exhaustStyle === 'quad') activeModBadges.push('Scarico Quad');
   if (visualMods.lowered) activeModBadges.push('Coilover -35mm');
   if (visualMods.bremboCalipers || visualMods.caliperColor !== 'stock') {
-    activeModBadges.push(`Pinze ${visualMods.caliperColor === 'stock' ? 'Rosse' : visualMods.caliperColor.toUpperCase()}`);
+    activeModBadges.push(
+      `Pinze ${visualMods.caliperColor === 'stock' ? 'Rosse' : visualMods.caliperColor.toUpperCase()}`,
+    );
   }
   if (visualMods.tintedGlass) activeModBadges.push('Vetri Privacy');
   if (visualMods.rimFinish !== 'silver') {
     activeModBadges.push(`Cerchi ${visualMods.rimInches}" ${visualMods.rimFinish}`);
   }
 
-  return (
-    <div className="relative h-full w-full overflow-hidden bg-[#060609]">
-      {loading ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#060609] text-zinc-300">
-          <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
-          <p className="font-mono-tech text-xs uppercase tracking-widest text-zinc-400">
-            Caricamento sagoma 3D reale ({vehicle.brand} {vehicle.model})...
-          </p>
-        </div>
-      ) : current ? (
-        <>
-          {/* Clipping verticale -56px sopra e sotto: nasconde totalmente i watermark/barre Sketchfab */}
-          <div className="absolute inset-0 overflow-hidden bg-[#060609]">
-            <iframe
-              key={`${current.uid}-${sdkFallbackEmbed ? 'fb' : 'sdk'}`}
-              ref={iframeRef}
-              title={`Modello 3D ${vehicle.brand} ${vehicle.model}`}
-              src={sdkFallbackEmbed ? buildSketchfabEmbedUrl(current.uid) : undefined}
-              className="absolute -top-14 left-0 h-[calc(100%+7rem)] w-full border-0 bg-[#060609]"
-              allow="autoplay; fullscreen; xr-spatial-tracking"
-              allowFullScreen
-            />
+  // CONSENT GATE PREVENTIVO GDPR: zero iframe o chiamate Sketchfab prima del clic esplicito
+  if (!isConsented) {
+    return (
+      <div
+        data-sketchfab-gate="locked"
+        className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#060609] p-4 sm:p-5"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{
+            background: `radial-gradient(circle at 50% 42%, ${accentColor} 0%, rgba(8,8,11,0.95) 66%)`,
+          }}
+        />
+        <div className="studio-grid pointer-events-none absolute inset-0 opacity-60" />
+
+        <div className="relative z-10 flex w-full max-w-md flex-col items-center rounded-2xl border border-white/12 bg-black/75 p-4 text-center shadow-2xl backdrop-blur-xl sm:p-5">
+          <div className="flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
+            <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-cyan-200">
+              Preview 3D Protetta · {vehicle.chassisId}
+            </span>
           </div>
 
-          {/* Sfumature morbide sui bordi (niente stacchi o contorni grezzi sullo sfondo!) */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#060609] via-[#060609]/60 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#060609] via-[#060609]/70 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#060609]/90 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#060609]/90 to-transparent" />
-
-          {/* Switcher variante 3D pulito in basso */}
-          {models.length > 1 && (
+          <div className="mt-2.5 flex items-center gap-2.5">
             <div
-              className={`pointer-events-auto absolute z-20 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1 text-[11px] backdrop-blur-md ${
-                compact ? 'bottom-3 left-3' : 'bottom-28 left-6 hidden sm:flex'
-              }`}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/5"
+              style={{ boxShadow: `0 0 24px ${accentColor}55` }}
             >
-              <Globe className="h-3 w-3 text-cyan-400" />
-              <span className="font-mono-tech text-[10px] uppercase tracking-wider text-cyan-300">
-                {fromApi ? 'Variante 3D' : 'Modello'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveIndex((i) => (i - 1 + models.length) % models.length)}
-                className="cursor-pointer rounded-full p-0.5 text-zinc-300 hover:bg-white/15 hover:text-white"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-              <span className="font-mono-tech text-[10px] text-white">
-                {activeIndex + 1}/{models.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveIndex((i) => (i + 1) % models.length)}
-                className="cursor-pointer rounded-full p-0.5 text-zinc-300 hover:bg-white/15 hover:text-white"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+              <Car className="h-5 w-5 text-white" />
             </div>
-          )}
+            <div className="text-left">
+              <p className="font-display text-sm font-bold text-white sm:text-base">
+                {vehicle.brand} {vehicle.model}
+              </p>
+              <p className="font-mono-tech text-[10px] text-zinc-400">
+                {vehicle.generation} · {vehicle.powerHp} CV · Modello 3D Verificato
+              </p>
+            </div>
+          </div>
 
-          {activeModBadges.length > 0 && !compact && (
-            <div className="pointer-events-none absolute right-6 top-44 z-20 hidden flex-col items-end gap-1.5 lg:flex">
-              {activeModBadges.map((badge) => (
-                <span
-                  key={badge}
-                  className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-black/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-200 backdrop-blur-md"
-                >
-                  <Sparkles className="h-3 w-3 text-cyan-400" />
-                  {badge}
-                </span>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
-          <p className="text-sm text-zinc-300">
-            Nessuna sagoma 3D trovata per {vehicle.brand} {vehicle.model}.
+          <p className="mt-2.5 text-[11px] leading-relaxed text-zinc-300 sm:text-xs">
+            Modello 3D ospitato su <strong>Sketchfab</strong>: il caricamento trasmette l’IP a
+            Sketchfab e può usare cookie di terze parti.
           </p>
+
+          <button
+            type="button"
+            onClick={handleLoadClick}
+            className="mt-3 flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-bold text-black shadow-lg shadow-cyan-500/20 transition hover:brightness-110 sm:text-sm"
+          >
+            <Box className="h-4 w-4 shrink-0" />
+            Carica modello 3D (Sketchfab)
+          </button>
+
+          <label className="mt-2 flex min-h-[38px] cursor-pointer items-center gap-2 text-xs text-zinc-300 select-none">
+            <input
+              type="checkbox"
+              checked={rememberChoice}
+              onChange={(e) => setRememberChoice(e.target.checked)}
+              className="h-4 w-4 rounded border-white/25 bg-black accent-cyan-400"
+            />
+            <span>Ricorda la mia scelta</span>
+          </label>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-sketchfab-gate="unlocked"
+      className="relative h-full w-full overflow-hidden bg-[#060609]"
+    >
+      <div className="absolute inset-0 overflow-hidden bg-[#060609]">
+        <iframe
+          key={`${uid}-${sdkFallbackEmbed ? 'fb' : 'sdk'}`}
+          ref={iframeRef}
+          title={`Modello 3D ${vehicle.brand} ${vehicle.model}`}
+          src={sdkFallbackEmbed ? buildSketchfabEmbedUrl(uid) : undefined}
+          className="absolute -top-14 left-0 h-[calc(100%+7rem)] w-full border-0 bg-[#060609]"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          allowFullScreen
+        />
+      </div>
+
+      {!sdkReady && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#060609]/60">
+          <Loader2 className="h-7 w-7 animate-spin text-cyan-400" />
+        </div>
+      )}
+
+      {/* Protezione scroll verticale su mobile (< md) */}
+      {!touchInteractive && (
+        <div className="absolute inset-0 z-15 flex items-end justify-start p-3 md:hidden touch-pan-y">
+          <button
+            type="button"
+            onClick={() => setTouchInteractive(true)}
+            className="font-mono-tech flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-400/45 bg-black/80 px-3 py-2 text-[11px] font-semibold text-cyan-200 shadow-lg backdrop-blur-md"
+          >
+            <Hand className="h-3.5 w-3.5 text-cyan-400" />
+            Ruota 3D
+          </button>
+        </div>
+      )}
+
+      {touchInteractive && (
+        <div className="pointer-events-auto absolute left-3 top-3 z-25 md:hidden">
+          <button
+            type="button"
+            onClick={() => setTouchInteractive(false)}
+            className="font-mono-tech flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-amber-400/50 bg-black/85 px-3 py-2 text-[11px] font-semibold text-amber-200 backdrop-blur-md"
+          >
+            <Lock className="h-3.5 w-3.5" />
+            Blocca 3D (scorri pagina)
+          </button>
+        </div>
+      )}
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-[#060609] via-[#060609]/55 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-[#060609] via-[#060609]/65 to-transparent" />
+
+      {activeModBadges.length > 0 && !compact && (
+        <div className="pointer-events-none absolute right-4 top-4 z-20 hidden flex-col items-end gap-1 lg:flex">
+          {activeModBadges.map((badge) => (
+            <span
+              key={badge}
+              className="font-mono-tech inline-flex items-center gap-1 rounded-full border border-cyan-400/35 bg-black/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-200 backdrop-blur-md"
+            >
+              <Sparkles className="h-3 w-3 text-cyan-400" />
+              {badge}
+            </span>
+          ))}
         </div>
       )}
     </div>

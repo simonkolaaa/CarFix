@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { EngineWiki, VehicleModel } from '../../core/types';
 import {
-  getPartSpecsForPowertrain,
+  getPartSpecsForVehicle,
   type EnginePartId,
   type PowertrainLayout,
 } from '../../data/simulatorScenarios';
-import { RealKinematicEngine3D } from './RealKinematicEngine3D';
+import { EngineCadViewer } from './EngineCadViewer';
 
 export interface SimPartRuntimeState {
   faulty: boolean;
@@ -23,11 +23,10 @@ interface EngineBay3DProps {
   selectedPart: EnginePartId;
   onSelectPart: (id: EnginePartId) => void;
   exploded: boolean;
-  cameraMode: 'top_electude' | '3d_orbit';
+  cameraMode: 'top_electude' | 'cad_3d';
   multimeterActive: boolean;
   rpm: number;
   running: boolean;
-  autoRotate: boolean;
 }
 
 // Coordinate percentuali calibrate esattamente sopra la foto ufficiale Electude (./simulator/electude-bay.jpg)
@@ -58,7 +57,7 @@ export function EngineBay3D({
   running,
 }: EngineBay3DProps) {
   const [hoveredPart, setHoveredPart] = useState<EnginePartId | null>(null);
-  const partSpecs = getPartSpecsForPowertrain(powertrainLayout);
+  const partSpecs = getPartSpecsForVehicle(vehicle, engine, powertrainLayout);
   const selectedCoord = ELECTUDE_PIN_COORDS[selectedPart];
 
   const hasMisfire =
@@ -68,17 +67,14 @@ export function EngineBay3D({
   const zoomOriginX = `${selectedCoord.x}%`;
   const zoomOriginY = `${selectedCoord.y}%`;
 
-  if (cameraMode === '3d_orbit') {
+  if (cameraMode === 'cad_3d') {
     return (
-      <RealKinematicEngine3D
+      <EngineCadViewer
         vehicle={vehicle}
         engine={engine}
         powertrainLayout={powertrainLayout}
         partStates={partStates}
         selectedPart={selectedPart}
-        onSelectPart={onSelectPart}
-        rpm={rpm}
-        running={running}
         exploded={exploded}
       />
     );
@@ -102,7 +98,7 @@ export function EngineBay3D({
       >
         <img
           src="./simulator/electude-bay.jpg"
-          alt="Vano Motore Electude Photorealistic"
+          alt="Vista Vano Motore Fotorealistica"
           className="h-full w-full object-cover"
           draggable={false}
         />

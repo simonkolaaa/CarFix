@@ -11,6 +11,7 @@ import {
 import { COMMUNITY_SEED } from '../data/communitySeed';
 import { CATALOG_BY_ID } from '../data/catalog';
 import { MODS_BY_ID } from '../data/modsCatalog';
+import { idbDeletePhoto, idbGetPhoto, idbSavePhoto } from '../services/localCacheDb';
 
 const GARAGE_STORAGE_KEY = 'carfix_garage_v1';
 const COMMUNITY_STORAGE_KEY = 'carfix_community_v2';
@@ -68,9 +69,53 @@ export function useCarFixStore() {
     }),
   );
 
+  // Ripristina le foto WebP da IndexedDB (evita QuotaExceededError su localStorage)
+  useEffect(() => {
+    let active = true;
+    const missing = garageCars.flatMap((car) =>
+      car.photos
+        .filter((p) => p.dataUrl === 'idb://stored')
+        .map((p) => ({ carId: car.id, photoId: p.id })),
+    );
+    if (missing.length === 0) return;
+
+    Promise.all(
+      missing.map(async (item) => ({
+        ...item,
+        dataUrl: await idbGetPhoto(item.photoId),
+      })),
+    ).then((resolved) => {
+      if (!active) return;
+      const byPhotoId = new Map(
+        resolved.filter((r) => Boolean(r.dataUrl)).map((r) => [r.photoId, r.dataUrl!]),
+      );
+      if (byPhotoId.size === 0) return;
+      setGarageCars((prev) =>
+        prev.map((c) => ({
+          ...c,
+          photos: c.photos.map((p) =>
+            byPhotoId.has(p.id) ? { ...p, dataUrl: byPhotoId.get(p.id)! } : p,
+          ),
+        })),
+      );
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     try {
-      localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(garageCars));
+      // Salva solo metadati leggeri in localStorage (i payload base64/WebP delle foto restano in IndexedDB)
+      const lightCars: GarageCar[] = garageCars.map((c) => ({
+        ...c,
+        photos: c.photos.map((p) => ({
+          ...p,
+          dataUrl: p.dataUrl.startsWith('data:') ? 'idb://stored' : p.dataUrl,
+        })),
+      }));
+      localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(lightCars));
     } catch {
       // Ignore quota errors
     }
@@ -233,6 +278,28 @@ export function useCarFixStore() {
     [],
   );
 
+  const updateGarageMaintenanceLog = useCallback(
+    (
+      carId: string,
+      logId: string,
+      patch: Partial<Pick<MaintenanceLogEntry, 'completedAtKm' | 'costEur' | 'completedDate' | 'notes'>>,
+    ) => {
+      setGarageCars((prev) =>
+        prev.map((c) =>
+          c.id === carId
+            ? {
+                ...c,
+                maintenanceLogs: (c.maintenanceLogs ?? []).map((l) =>
+                  l.id === logId ? { ...l, ...patch } : l,
+                ),
+              }
+            : c,
+        ),
+      );
+    },
+    [],
+  );
+
   const removeGarageMaintenanceLog = useCallback((carId: string, logId: string) => {
     setGarageCars((prev) =>
       prev.map((c) =>
@@ -253,6 +320,9 @@ export function useCarFixStore() {
         id: `pic-${Date.now()}`,
         createdAt: new Date().toISOString().slice(0, 10),
       };
+      if (item.dataUrl.startsWith('data:')) {
+        void idbSavePhoto(item.id, item.dataUrl);
+      }
       setGarageCars((prev) =>
         prev.map((c) => {
           if (c.id !== carId) return c;
@@ -284,6 +354,7 @@ export function useCarFixStore() {
   }, []);
 
   const removePhotoFromGarageCar = useCallback((carId: string, photoId: string) => {
+    void idbDeletePhoto(photoId);
     setGarageCars((prev) =>
       prev.map((c) => {
         if (c.id !== carId) return c;
@@ -403,6 +474,7 @@ export function useCarFixStore() {
     updateGarageCarVisualMods,
     removeGarageCar,
     logGarageMaintenance,
+    updateGarageMaintenanceLog,
     removeGarageMaintenanceLog,
     addModToGarageCar,
     removeModFromGarageCar,

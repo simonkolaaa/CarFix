@@ -10,11 +10,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 95,
+    symbolicVehicleTitle: 'Volkswagen Golf IV',
+    symbolicVehicleFallbackTitle: 'Volkswagen Golf V',
     tagline: 'Il Nokia 3310 dei motori diesel: fa mezzo milione di km (ma occhio alle bronzine sul BXE!).',
     ironicSummary:
       'Se scoppia un’apocalisse resteranno solo gli scarafaggi, una Golf IV ALH e una Golf V BKC. Attenzione però alla differenza fondamentale tra i codici motore della Golf V: il BKC è un carro armato eterno, il BXE 2006–2008 invece ha le bronzine di biella delicate!',
     forumConsensus:
-      'r/tdi & VWClubItalia: "BKC e ALH sono leggenda pura. Se prendi un BXE oltre i 150k km cambia preventivamente le bronzine da sotto la coppa (450 €) e diventa immortale come gli altri."',
+      'BKC e ALH sono tra i diesel più longevi di sempre. Su codice BXE (2006–2008) conviene sostituire preventivamente le bronzine di biella con kit Sputter oltre i 150.000 km (~450 €) per azzerare il rischio cedimento.',
     tuningPotential:
       'Su 1.9 TDI BKC (105 CV): turbina GT1749VB (ARL) + intercooler + mappa = 175-185 CV affidabili! Su ASZ/ARL si sfiorano i 195 CV.',
     engineCodes: [
@@ -150,11 +152,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 82,
+    symbolicVehicleTitle: 'Volkswagen Golf VII',
+    symbolicVehicleFallbackTitle: 'Volkswagen Golf VI',
     tagline: 'Dai primi BKD a testata fragile fino agli EA288 moderni da 350.000 km in autostrada.',
     ironicSummary:
       'Stesso nome commerciale "2.0 TDI", tre vite completamente diverse: i primissimi BKD 16V (2003-2006) spaccavano la testata; i Common Rail EA189/EA288 invece sono grandi viaggiatori, basta tenere d’occhio pompa CP4 e sacchetto silicato.',
     forumConsensus:
-      'Forum VW/Audi/Škoda: "Sui vecchi Iniettore-Pompa controlla la sigla testata (C finale ok, A/B a rischio crepe!). Sui Common Rail CFFB/CRLB cambia olio ogni 15k km e togli il sacchetto silicato nella vaschetta."',
+      'Sui primi BKD iniettore-pompa verifica la sigla testata (finale C risolta, A/B soggette a crepe). Sui Common Rail CFFB/CRLB rispetta tagliandi ogni 15.000 km e controlla o sostituisci la vaschetta liquido con sacchetto di silicato.',
     tuningPotential:
       'Su 2.0 TDI 150 CV CRLB/DFGA una Stage 1 pulita regala 185-190 CV mantenendo consumi di 20 km/l.',
     engineCodes: [
@@ -245,11 +249,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 81,
+    symbolicVehicleTitle: 'Audi A4',
+    symbolicVehicleFallbackTitle: 'Audi Q7',
     tagline: 'Coppia da locomotiva e velluto V6… ma le 4 catene dietro il motore costano care se trascurate.',
     ironicSummary:
       'Su A4, A6 e Touareg trasforma qualsiasi viaggio in prima classe a 2.000 giri. Tutto bene finché non senti "ciack" a freddo sulle catene lato cambio o si cuociono gli O-ring nella V tra i cilindri.',
     forumConsensus:
-      'AudiRSClub & Audizine: "I codici CAPA e CDYA sono i più robusti; controlla sempre che non ci siano perdite d’olio/acqua nella V centrale e cambia olio ogni 15k km."',
+      'I codici CAPA e CDYA risultano i più robusti della famiglia; controlla eventuali trasudamenti di olio o antigelo nella V centrale e cambia l’olio ogni 15.000 km per preservare i tendicatena.',
     tuningPotential:
       'Enorme: il 240/272 CV passa facilmente a 300-320 CV e 650+ Nm di sola mappa.',
     engineCodes: [
@@ -333,11 +339,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 89,
+    symbolicVehicleTitle: 'Volkswagen Golf V',
+    symbolicVehicleFallbackTitle: 'Volkswagen Golf IV',
     tagline: 'Il canto lirico della Golf V R32: sei cilindri a V stretta e doppio scarico centrale.',
     ironicSummary:
       'Infila un 6 cilindri da 3.2 litri nel muso di una Golf, collegalo a un doppio scarico centrale da 100 mm e goditi uno dei sound più belli mai usciti da Wolfsburg. Beve come un marinaio, ma regala brividi veri.',
     forumConsensus:
-      'R32OC & VWVortex: "Controlla i valori di adattamento delle catene in centralina (canali 208/209 VCDS): se stanno entro ±4° e hai olio fresco, il BUB fa 300k km."',
+      'Verifica in diagnosi i valori di adattamento fase delle catene (canali 208/209 VCDS): se restano entro ±4° con cambi olio 5W-40 ogni 10.000 km, il 3.2 VR6 supera senza problemi i 300.000 km.',
     tuningPotential:
       'Aspirato già tirato (~265 CV con aspirazione+scarico+mappa); con kit compressore/turbo arriva a 450+ CV.',
     engineCodes: [
@@ -414,11 +422,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 87,
+    symbolicVehicleTitle: 'Volkswagen Golf VII',
+    symbolicVehicleFallbackTitle: 'Audi S3',
     tagline: 'Dal glorioso BWA della Golf V GTI al re moderno EA888 Gen3/4 da 400 CV facili.',
     ironicSummary:
       'Salta a piè pari la Gen2 mangia-olio (CDNC) e scegli il vecchio EA113 BWA (cambia il bicchierino pompa alta pressione da 35 €!) oppure direttamente l’EA888 Gen3/4: affidabilità vera e 310 CV di sola mappa.',
     forumConsensus:
-      'r/GolfGTI & VWVortex: "Su BWA controlla il cam follower ogni 30k km; su CHHB/CJXC tieni 700 € pronti per la pompa acqua in plastica."',
+      'Su EA113 (BWA/CDL) ispeziona il cam follower della pompa alta pressione ogni 30–40.000 km; su EA888 Gen3 (CHHB/CJXC) metti in conto la sostituzione del gruppo termostato/pompa acqua intorno ai 90–110.000 km.',
     tuningPotential:
       'Stage 1: BWA (200 → 250 CV), CHHB GTI (245 → 315 CV), CJXC/DNUE Golf R / S3 (310 → 380 CV).',
     engineCodes: [
@@ -509,11 +519,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 41,
+    symbolicVehicleTitle: 'Audi A4',
+    symbolicVehicleFallbackTitle: 'Volkswagen Golf VI',
     tagline: 'Un motore 2 tempi travestito da Audi premium: miscela benzina + 1 litro d’olio ogni pieno.',
     ironicSummary:
       'Le Audi A4 B8, A5 e Q5 2.0 TFSI 2008-2012 hanno fori microscopici nelle fasce raschiaolio: si intasano e bruciano olio a fiumi, oltre a montare un tendicatena fragile.',
     forumConsensus:
-      'Audizine & r/Audi: "Comprala SOLO se ha fattura di pistoni e bielle rifatti con kit aggiornato Gen3!"',
+      'Acquista un 2.0 TFSI Gen2 (2008–2012) solo con fattura certificata di rifacimento pistoni/fasce aggiornati e tendicatena recente; in alternativa punta direttamente ai codici Gen3 post-2013.',
     tuningPotential: 'Solo dopo aver rifatto pistoni e tendicatena.',
     engineCodes: [
       {
@@ -589,11 +601,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 32,
+    symbolicVehicleTitle: 'Volkswagen Golf VI',
+    symbolicVehicleFallbackTitle: 'Volkswagen Scirocco',
     tagline: 'Volumetrico + turbo + catena sottile: divertente per un mese, poi preghi.',
     ironicSummary:
       'Sulla Golf VI 160 CV e Polo GTI 180 CV il CAVD/CAVE soffriva di pistoni crepati e catena ballerina. Scegli invece il fratello successivo EA211 (codice CZDA / CHPA a cinghia): quello sì che è ottimo!',
     forumConsensus:
-      'VWROC: "Evita CAVD/BLG a catena. Cerca i 1.4 TSI EA211 a cinghia (CZCA/CZDA) dal 2013 in poi."',
+      'Evita i 1.4 TSI Twincharger EA111 a catena (CAVD/BLG/CAVE) per fragilità di catena e pistoni; orientati invece sui 1.4 TSI EA211 a cinghia (CZCA/CZDA) dal 2013 in poi.',
     tuningPotential: 'Zero su CAVD; buono (+30 CV) su EA211 CZDA.',
     engineCodes: [
       {
@@ -669,11 +683,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 91,
+    symbolicVehicleTitle: 'Audi RS3',
+    symbolicVehicleFallbackTitle: 'Audi TT',
     tagline: 'Mezza Lamborghini Huracán dentro una compatta: 5 cilindri e sound da rally Gruppo B.',
     ironicSummary:
       'L’ordine di accensione 1-2-4-5-3 è pura pornografia acustica. Il DAZA in alluminio dell’RS3 8V/TT RS regge 500+ CV sul blocco originale e suona come una Quattro S1.',
     forumConsensus:
-      'AudiSport.net: "DAZA (pre-OPF) è il Santo Graal dei 5 cilindri moderni. Fai tagliandi Haldex/DSG puntuali e controlli su bobine/candele."',
+      'Il codice DAZA (pre-OPF, blocco in alluminio) è il più ricercato tra i 5 cilindri moderni. Rispetta i cambi olio DQ500 e Haldex/Torque Splitter ogni 45–50.000 km e anticipa le candele sulle vetture elaborate.',
     tuningPotential:
       'Stage 1 (460 CV), Stage 2 + intercooler (510 CV), Iroz/TTE turbo (700+ CV)!',
     engineCodes: [
@@ -757,11 +773,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'GPL/Metano',
     verdictTier: 'solid',
     reliabilityScore: 85,
+    symbolicVehicleTitle: 'Volkswagen Golf VIII',
+    symbolicVehicleFallbackTitle: 'SEAT León',
     tagline: 'Ciclo Miller con turbo a geometria variabile: fa 400 km con 16 € di metano.',
     ironicSummary:
       'Su Golf TGI, Octavia G-TEC e Leon TGI usa la stessa tecnologia turbo VGT delle Porsche a benzina per compensare i bassi giri del gas. Occhio solo alla revisione bombole ogni 4 anni!',
     forumConsensus:
-      'MetanoAuto & Forum VW: "Il 1.5 TGI DHFA (130 CV) è un gioiello di efficienza; tieni sempre un po’ di benzina fresca nel serbatoio ausiliario da 9 litri!"',
+      'Il 1.5 TGI DHFA (130 CV) unisce costi al km bassissimi e buona brillantezza; rinnova periodicamente la benzina nel serbatoio ausiliario da 9 litri per evitare invecchiamento del carburante e ricorda la revisione bombole ogni 4 anni.',
     tuningPotential: 'Lasciare originale per massima durata e compatibilità bombole.',
     engineCodes: [
       {
@@ -837,11 +855,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Ibrido',
     verdictTier: 'solid',
     reliabilityScore: 84,
+    symbolicVehicleTitle: 'Volkswagen Golf VII',
+    symbolicVehicleFallbackTitle: 'Volkswagen Golf VIII',
     tagline: '50 km in elettrico per la ZTL e 204/245 CV combinati quando affondi il pedale.',
     ironicSummary:
       'Il trucco per girare in centro città senza ansia e poi fare sorpassi seri sul misto. Unico neo: se accendi il motore termico freddo di colpo a 5.000 giri in modalità GTE, la meccanica ti maledice.',
     forumConsensus:
-      'SpeakEV & GolfGTE: "Cambia sempre l’olio al DSG DQ400e ogni 60k km e fai scaldare il 1.4 TSI in Hybrid prima di tirare in GTE."',
+      'Rispetta tassativamente il cambio olio del DSG DQ400e ogni 60.000 km ed evita di richiedere piena potenza al 1.4 TSI a motore termico ancora freddo in modalità GTE.',
     tuningPotential: 'Mappa Stage 1 combinata porta la Golf GTE da 204/245 CV a ~290 CV!',
     engineCodes: [
       {
@@ -917,11 +937,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 87,
+    symbolicVehicleTitle: 'Porsche 911',
+    symbolicVehicleFallbackTitle: 'Lamborghini Huracán',
     tagline: 'Supercar quotidiane: accendono al primo colpo come una Golf, finché non vedi il conto dei carboceramici.',
     ironicSummary:
       'Il miracolo VAG sulle supercar: una 911 Carrera S o una Huracán V10 sono più affidabili di tante berline da famiglia, ma attenzione alle revisioni PDK e alle foglie nei radiatori anteriori.',
     forumConsensus:
-      'Rennlist & Lambopower: "Controlla gli over-rev in centralina DME prima di comprare una Porsche usata."',
+      'Prima di acquistare una 911 usata richiedi sempre il report over-rev dalla centralina DME, verifica l’integrità dei radiatori anteriori e controlla la regolarità dei tagliandi PDK.',
     tuningPotential: 'Scarichi titanio/Inconel + mappa su biturbo V8 (+100 CV).',
     engineCodes: [
       {
@@ -999,11 +1021,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 28,
+    symbolicVehicleTitle: 'Peugeot 208',
+    symbolicVehicleFallbackTitle: 'Opel Corsa',
     tagline: 'La cinghia che fa il bagno nell’olio… finché non si sbriciola e tappa la pompa.',
     ironicSummary:
-      'Tieni sempre una tanica di olio nel baule e un calibro per misurare la cinghia dal tappo superiore. La benzina trafila in coppa, corrode la gomma della cinghia HN01/HN05 e i detriti intasano la succhieruola. Dal 2023-2024 sui nuovi MHEV (EB2LT) sono finalmente passati alla catena!',
+      'Sulle versioni pre-2023 la cinghia a bagno d’olio richiede olio esatto e controlli periodici con dima in officina. La benzina trafila in coppa, corrode la gomma della cinghia HN01/HN05 e i detriti intasano la succhieruola. Dal 2023-2024 sui nuovi MHEV (EB2LT) sono finalmente passati alla catena!',
     forumConsensus:
-      'r/MechanicAdvice & Forum Peugeot/Opel/Citroën: "Cambia l’olio MAX ogni 10.000 km con specifica esatta FPW9.55535 e controlla la larghezza cinghia dal tappo ad ogni pieno."',
+      'Cambia l’olio max ogni 10.000 km con specifica esatta FPW9.55535 e fai verificare lo stato e la larghezza della cinghia con l’apposita dima ad ogni tagliando o ogni 5–10.000 km.',
     tuningPotential: 'Sconsigliato mappare: tieni tutto originale e cura la lubrificazione.',
     engineCodes: [
       {
@@ -1095,11 +1119,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'GPL/Metano',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 94,
+    symbolicVehicleTitle: 'Fiat Panda',
+    symbolicVehicleFallbackTitle: 'Fiat 500 (2007)',
     tagline: 'Anche se rompi la cinghia sul vecchio 8V non pieghi le valvole: il re del GPL economico.',
     ironicSummary:
       'L’auto italiana per antonomasia: manutenzione dal costo di una pizza, digerisce il GPL EasyPower senza problemi (basta registrare i bicchierini valvole ogni 60k km) e ti porta ovunque.',
     forumConsensus:
-      'Club Panda & Punto: "Con 169A4000 / 188A4000 non resti mai a piedi. Sulla versione GPL controlla il gioco valvole ogni 60.000 km e va avanti all’infinito."',
+      'I codici 188A4000 e 169A4000 garantiscono semplicità meccanica e costi di gestione minimi. Sulle versioni GPL controlla il gioco valvole ogni 60.000 km e sostituisci il termostato con raccordo in metallo se trasuda.',
     tuningPotential: 'Zero elaborazioni motore; ottime gomme e ammortizzatori freschi.',
     engineCodes: [
       {
@@ -1175,11 +1201,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Ibrido',
     verdictTier: 'solid',
     reliabilityScore: 86,
+    symbolicVehicleTitle: 'Fiat 500 (2007)',
+    symbolicVehicleFallbackTitle: 'Fiat Panda',
     tagline: 'Addio cinghia: catena di distribuzione vera e accesso ZTL gratuito su Panda e 500.',
     ironicSummary:
       'L’erede moderno del FIRE sulle Panda e 500 Hybrid: tre cilindri aspirato a catena con un piccolo motore elettrico a cinghia (BSG) da 12V che aiuta nelle ripartenze. Pochi cavalli, ma zero complicazioni da turbo e zero bagni d’olio!',
     forumConsensus:
-      'Forum Fiat Panda: "Non va forte in salita a pieno carico, ma consuma poco, è silenziosa in città ed è finalmente a catena."',
+      'Prestazioni tranquille fuori città a pieno carico, ma ottima efficienza urbana, distribuzione a catena senza cinghia in bagno d’olio e manutenzione ordinaria molto economica.',
     tuningPotential: 'Auto cittadina pura: zero mod motore.',
     engineCodes: [
       {
@@ -1248,11 +1276,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 84,
+    symbolicVehicleTitle: 'Fiat Grande Punto',
+    symbolicVehicleFallbackTitle: 'Fiat Panda',
     tagline: '25 km/l reali, catena di distribuzione… ma la catena è sottile se salti i cambi olio!',
     ironicSummary:
       'Il piccolo diesel montato su metà parco circolante italiano (Punto, Panda, 500, Corsa D, Swift). Consuma aria e due gocce di gasolio; l’unico patto sacro è cambiare l’olio ogni 15k km per non far allungare la catena.',
     forumConsensus:
-      'GrandePuntoClub: "Il 75/90/95 CV fa 350k km senza problemi se la catena non resta a secco d’olio. Sui modelli col DPF (199A3000) evita tragitti da 3 km."',
+      'Le versioni 75/90/95 CV superano facilmente i 300.000 km se l’olio viene cambiato ogni 12–15.000 km per preservare la catena sottile. Sugli esemplari con DPF evita l’uso esclusivamente su brevi tragitti urbani.',
     tuningPotential: 'Sul 90/95 CV VGT una mappa porta a 115 CV elastici.',
     engineCodes: [
       {
@@ -1346,11 +1376,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 94,
+    symbolicVehicleTitle: 'Alfa Romeo 147',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo 156',
     tagline: 'Il primo Common Rail al mondo di serie: 400.000 km senza chiedere pietà.',
     ironicSummary:
       'L’8 valvole (115/120 CV) è eterno; sul 16 valvole 150 CV (937A5000) togli le valvole swirl dal collettore prima che finiscano dentro e hai un motore indistruttibile.',
     forumConsensus:
-      'ClubAlfa: "Su 147, 156 e Bravo 1.9 JTD si consumano prima le maniglie porte del motore stesso."',
+      'L’8 valvole (115/120 CV) è uno dei diesel più duraturi della sua epoca; sul 16V 150 CV verifica o rimuovi preventivamente le farfalle swirl del collettore di aspirazione e controlla i manicotti intercooler.',
     tuningPotential: 'Sul 16V 150 CV con mappa + intercooler si arriva facilmente a 185-195 CV.',
     engineCodes: [
       {
@@ -1426,11 +1458,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 76,
+    symbolicVehicleTitle: 'Fiat Tipo (2015)',
+    symbolicVehicleFallbackTitle: 'Jeep Renegade',
     tagline: 'Il 1.6 MultiJet è un mulo; sul 1.5 BlueHDi pretendi il richiamo catena camme 8 mm.',
     ironicSummary:
       'Il 1.6 MultiJet Fiat su Tipo, 500X e Renegade è robusto. Il 1.5 BlueHDi PSA (Opel/Peugeot/DS) invece montava una catenina tra gli alberi a camme da 7 mm che si spezzava, poi sostituita dal kit 8 mm.',
     forumConsensus:
-      'Forum Peugeot/Jeep: "Sul 1.5 BlueHDi verifica la modifica catena 8 mm e usa anti-cristallizzante AdBlue ad ogni pieno."',
+      'Sul 1.5 BlueHDi (DV5) verifica tassativamente l’aggiornamento alla catena alberi a camme da 8 mm con olio specifica FPW9.55535/03 e aggiungi un anti-cristallizzante ad ogni rabbocco di AdBlue.',
     tuningPotential: 'Stage 1 (+25 CV / +60 Nm) fluido per sorpassi.',
     engineCodes: [
       {
@@ -1515,11 +1549,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 89,
+    symbolicVehicleTitle: 'Abarth 500',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo Giulietta (2010)',
     tagline: 'Niente fronzoli MultiAir: solo un 16 valvole turbo cattivo, robusto e rumoroso il giusto.',
     ironicSummary:
       'Su Abarth 595 e Grande Punto è il motore turbo più amato dai preparatori italiani a budget umano. Con scarico Record Monza sembra una piccola supercar arrabbiata.',
     forumConsensus:
-      'Abarthisti: "Regge 240+ CV sulle bielle di serie se abbini Garrett GT1446 e intercooler serio."',
+      'Motore 16V molto robusto: con turbina Garrett GT1446, intercooler maggiorato e mappa ben calibrata regge stabilmente 200–225 CV su meccanica stock (oltre conviene rinforzare bielle e frizione).',
     tuningPotential: 'IHI → 155 CV; Garrett GT1446 + intercooler → 215–240 CV.',
     engineCodes: [
       {
@@ -1595,11 +1631,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 85,
+    symbolicVehicleTitle: 'Alfa Romeo Giulia (2016)',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo Stelvio',
     tagline: 'Meccanica seria su telaio da Porsche, rovinata solo da 6 relè da 5 € nel passaruota.',
     ironicSummary:
       'Albero in carbonio su tutte, quadrilatero alto e ZF 8HP: il 2.0 Turbo 200 CV è meccanicamente identico al 280 CV (con mappa arriva a 305 CV!). Sul 2.2 Diesel invece fai la modifica al gommino pescante olio.',
     forumConsensus:
-      'ClubAlfa & GiuliaForums: "Cambia subito i 6 relè sotto il faro destro e fai l’olio allo ZF 8HP a 80k km."',
+      'Sostituisci preventivamente i 6 micro-relè nel passaruota anteriore destro con versioni sigillate, fai il cambio olio allo ZF 8HP ogni 80–100.000 km e sul 2.2 Diesel valuta la modifica al gommino pescante olio.',
     tuningPotential: '2.0T 200 CV → 305 CV di sola mappa! 2.2 Diesel → 225 CV.',
     engineCodes: [
       {
@@ -1684,11 +1722,13 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 88,
+    symbolicVehicleTitle: 'Alfa Romeo Giulia (2016)',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo Stelvio',
     tagline: 'Un V8 Ferrari a cui hanno tolto due cilindri: 510/520 CV e brividi puri.',
     ironicSummary:
       'Sviluppato a Modena sulle basi del V8 F154 Ferrari: sorprende per solidità meccanica quando rispettato. Unica vera tassa fissa: la cinghia servizi posizionata davanti richiede smontaggio muso ogni 60k km.',
     forumConsensus:
-      'GiuliaForums Quadrifoglio: "Motore molto più affidabile delle rivali tedesche coeve; dal 2020 con doppia iniezione è ancora più pulito."',
+      'V6 sorprendentemente affidabile rispetto alle rivali coeve; rispetta la scadenza della cinghia servizi ogni 4 anni / 60.000 km e preferisci, se possibile, le MY20+ con doppia iniezione.',
     tuningPotential: 'Stage 1: 580–600 CV con scarico Akrapovič/valvole.',
     engineCodes: [
       {
@@ -1764,10 +1804,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 80,
+    symbolicVehicleTitle: 'Dodge Challenger',
+    symbolicVehicleFallbackTitle: 'Dodge Charger',
     tagline: '717 CV americani con compressore che ulula: evita solo ore fermo al minimo.',
     ironicSummary:
       'Il motore che Stellantis America infilava ovunque prima dell’era elettrica. Robustissimo in corsa, ma al minimo prolungato i rulli delle punterie restano poco lubrificati ("HEMI tick").',
-    forumConsensus: 'Hellcat.org: "Cambia olio ogni 8k km e monta pompa olio alta portata sui 5.7/6.4."',
+    forumConsensus: 'Cambia olio ogni 8–10.000 km, evita lunghe soste prolungate al minimo sui 5.7/6.4 (per prevenire l’usura punterie) e controlla i prigionieri dei collettori di scarico.',
     tuningPotential: 'Puleggia + iniettori = 850+ CV su Hellcat.',
     engineCodes: [
       { code: 'EZH (5.7 HEMI)', powerHp: '375–395 CV', years: '2009–2024', status: 'caution', note: 'Solido ma sensibile a lunghi idling (punterie).' },
@@ -1797,10 +1839,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 91,
+    symbolicVehicleTitle: 'BMW Serie 3 (E46)',
+    symbolicVehicleFallbackTitle: 'BMW Serie 5 (E60)',
     tagline: 'Togli le lamelle al collettore e questo 6 cilindri in linea fa 450.000 km ridendo.',
     ironicSummary:
       'L’ultimo vero carro armato diesel di Monaco, con la catena sul lato anteriore e monoblocco spesso.',
-    forumConsensus: 'BMWPassion: "Slamellamento immediato + due termostati nuovi = perfezione."',
+    forumConsensus: 'Ispeziona o rimuovi preventivamente le farfalle swirl nel collettore di aspirazione e verifica entrambi i termostati (principale ed EGR) affinché il motore lavori stabilmente a 90°C e rigeneri il DPF.',
     tuningPotential: '330d/335d → 300-350 CV di sola mappa e intercooler.',
     engineCodes: [
       { code: '306D2 (204/218 CV)', powerHp: '204–218 CV', years: '2003–2006', status: 'recommended', note: 'Blocco in ghisa: togli le lamelle e fa mezzo milione di km.' },
@@ -1828,10 +1872,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 34,
+    symbolicVehicleTitle: 'BMW Serie 1 (E87)',
+    symbolicVehicleFallbackTitle: 'BMW Serie 3 (E90)',
     tagline: 'Il suono di maracas più costoso della storia dell’auto tedesca.',
     ironicSummary:
       'Catena messa contro il cambio lato volano: devi tirare giù mezzo powertrain per cambiarla. Se senti "ciack-ciack-sss" a 1.800 giri, spegni tutto.',
-    forumConsensus: 'BMWPassion: "Senza fattura catena aggiornata è un salto nel buio; anche la CP4 vuole gasolio pulito."',
+    forumConsensus: 'Acquista un N47 solo con fattura certificata di sostituzione catena distribuzione con kit aggiornato; utilizza gasolio pulito e non viaggiare in riserva cronica per proteggere la pompa alta pressione Bosch CP4.',
     tuningPotential: 'Solo DOPO catena nuova e slamellamento.',
     engineCodes: [
       { code: 'N47D20A', powerHp: '143 / 177 CV', years: '2007–2010', status: 'avoid', note: 'Pignone albero motore solidale e pattini fragilissimi.' },
@@ -1861,10 +1907,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 95,
+    symbolicVehicleTitle: 'BMW Serie 3 (G20)',
+    symbolicVehicleFallbackTitle: 'BMW Serie 3',
     tagline: 'Così robusto che Toyota l’ha voluto sulla Supra A90: il 2JZ moderno.',
     ironicSummary:
       'Toyota ha mandato i suoi ingegneri in BMW a smontare vite per vite il B58 prima di metterlo sulla Supra. Risultato? Sei cilindri in linea closed-deck che regge 500 CV con un downpipe e una mappa.',
-    forumConsensus: 'Bimmerpost & SupraMKV: "Un capolavoro assoluto. Occhio solo alla scatola filtro olio in plastica intorno ai 100k km."',
+    forumConsensus: 'Uno dei 6 cilindri turbo più affidabili e versatili dell’era moderna; intorno ai 90–110.000 km tieni sotto controllo possibili trasudamenti da scatola filtro olio, pompa acqua e tubazioni in plastica.',
     tuningPotential: 'Stage 1 (430 CV), Downpipe + HPFP TU + Stage 2 (500+ CV) con ZF 8HP!',
     engineCodes: [
       { code: 'B58B30M0', powerHp: '326 / 340 CV', years: '2015–2019', status: 'recommended', note: 'Gen1 su 340i/M140i/M240i: eterno.' },
@@ -1892,9 +1940,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 96,
+    symbolicVehicleTitle: 'Mercedes-Benz Classe E',
+    symbolicVehicleFallbackTitle: 'Mercedes-Benz W210',
     tagline: 'Il "Diesel 2JZ" di Stoccarda: 6 cilindri in ghisa da un milione di chilometri.',
     ironicSummary: 'Costruito quando gli ingegneri non avevano contabili al fianco.',
-    forumConsensus: 'SuperturboDiesel: "Con pompa meccanica Dieselmeken regge 450 CV."',
+    forumConsensus: 'Sei cilindri in ghisa capace di superare i 500.000 km con manutenzione regolare; verifica tenuta degli O-ring sulle linee gasolio e svita le candelette solo a motore caldo.',
     tuningPotential: 'Pompa meccanica OM603 + turbo Holset = 400+ CV.',
     engineCodes: [
       { code: 'OM606.910 (Aspirato)', powerHp: '136 CV', years: '1993–1997', status: 'recommended', note: 'Lento ma letteralmente indistruttibile.' },
@@ -1922,10 +1972,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 42,
+    symbolicVehicleTitle: 'Renault Clio',
+    symbolicVehicleFallbackTitle: 'Dacia Duster',
     tagline: 'I primi pre-2010 fondevano le bronzine; dal 2012 in poi invece sono diventati muli eterni.',
     ironicSummary:
       'Attenzione all’anno e al codice motore! K9K 714/732 (Clio/Megane 2002-2009) avevano bronzine di marzapane e pompe Delphi. I K9K post-2012 (836/858) invece li ha presi perfino Mercedes!',
-    forumConsensus: 'Forum Renault/Dacia: "Sui pre-2010 fai le bronzine a 100k km e vivi sereno."',
+    forumConsensus: 'Sui K9K prodotti fino al 2009 (serie 7xx) è consigliabile sostituire preventivamente le bronzine di biella intorno ai 100–120.000 km e anticipare i tagliandi a 15.000 km; i codici 8xx post-2012 sono molto più affidabili.',
     tuningPotential: 'Modesto sulle versioni post-2012.',
     engineCodes: [
       { code: 'K9K 714 / 732', powerHp: '82 / 106 CV', years: '2003–2009', status: 'avoid', note: 'Bronzine biella delicate e limatura pompa Delphi.' },
@@ -1953,10 +2005,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'GPL/Metano',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 89,
+    symbolicVehicleTitle: 'Dacia Sandero',
+    symbolicVehicleFallbackTitle: 'Dacia Duster',
     tagline: 'Catena distribuzione, 1.000+ km con un pieno combinato e valvole nate per il GPL.',
     ironicSummary:
       'L’auto più intelligente sul mercato per chi fa tanti chilometri spendendo poco: niente cinghia a bagno d’olio, impianto Landi Renzo integrato di fabbrica e zero ansie da ricarica.',
-    forumConsensus: 'DaciaClubItalia: "Cambia i due filtrini GPL (fase liquida e gassosa) ogni 20k km e fai benzina ogni tanto."',
+    forumConsensus: 'Sostituisci i filtri GPL (fase gassosa e liquida) ogni 20–30.000 km e consuma periodicamente la benzina nel serbatoio per mantenerla fresca e preservare pompa e iniettori benzina.',
     tuningPotential: 'Lasciare originale per massima economia.',
     engineCodes: [
       { code: 'H4Dt (ECO-G 100)', powerHp: '100 CV', years: '2020–2026', status: 'recommended', note: '3 cilindri turbo a catena con iniezione indiretta ideale per il GPL!' },
@@ -1983,10 +2037,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 90,
+    symbolicVehicleTitle: 'Ferrari 458 Italia',
+    symbolicVehicleFallbackTitle: 'Ferrari F430',
     tagline: '9.000 giri aspirati di pura opera d’arte meccanica italiana.',
     ironicSummary:
       'L’ultima berlinetta V8 aspirata di Maranello. Motore robustissimo; l’unico punto delicato vero non è il V8 ma i sensori di velocità interni al cambio doppia frizione Getrag F1.',
-    forumConsensus: 'FerrariChat: "F136 è un capolavoro eterno. Metti da parte il budget per la scheda sensori cambio Getrag 7DCL750."',
+    forumConsensus: 'Il V8 aspirato F136 è meccanicamente molto robusto se tagliandato ogni anno; l’intervento più costoso da mettere in preventivo riguarda la scheda sensori del cambio doppia frizione Getrag 7DCL750.',
     tuningPotential: 'Solo scarico Capristo / IPE in titanio per toccare il cielo acustico.',
     engineCodes: [
       { code: 'F136 FB', powerHp: '570 CV', years: '2009–2015', status: 'recommended', note: '9.000 giri aspirati: uno dei motori più iconici di sempre.' },
@@ -2015,10 +2071,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 36,
+    symbolicVehicleTitle: 'Ford Fiesta',
+    symbolicVehicleFallbackTitle: 'Ford Puma (2019)',
     tagline: '6 premi Engine of the Year… finché non si sfalda la cinghia della pompa olio.',
     ironicSummary:
       'Stesso peccato originale del PureTech, aggravato dal tubicino refrigerante rigido delle prime 2012-2015. Dal 2020 (MHEV) distribuzione a catena, ma la pompa olio resta a cinghietta!',
-    forumConsensus: 'r/FordFiesta: "Cambia olio 5W-20 esatto ogni 10k km e verifica la cinghia prima dei 100k."',
+    forumConsensus: 'Usa esclusivamente olio 5W-20 con specifica esatta Ford WSS-M2C948-B ogni 10.000 km max e anticipa la sostituzione della cinghia a bagno d’olio (inclusa quella della pompa olio) ben prima dei 10 anni / 100.000 km.',
     tuningPotential: 'Meglio lasciarlo stock.',
     engineCodes: [
       { code: 'M1DA / SFJA', powerHp: '100 / 125 CV', years: '2012–2019', status: 'avoid', note: 'Distribuzione e pompa olio a bagno d’olio.' },
@@ -2041,9 +2099,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 92,
+    symbolicVehicleTitle: 'Ford Mustang',
+    symbolicVehicleFallbackTitle: 'Ford Mustang VI',
     tagline: 'Otto cilindri aspirati che urlano a 7.500 giri senza chiedere mai scusa.',
     ironicSummary: 'Antidoto definitivo ai tre cilindri da tosaerba.',
-    forumConsensus: 'Mustang6G: "Metti Oil Catch Can e 9,5 litri d’olio buono."',
+    forumConsensus: 'Rispetta la specifica olio Ford (circa 9,5 L sulle Gen3), installa un separatore vapori olio (Oil Catch Can) lato passeggero e controlla gioco cuscinetto pompa acqua intorno ai 100.000 km.',
     tuningPotential: 'Aspirazione GT350 + E85 = 500 CV; Whipple = 750+ CV.',
     engineCodes: [
       { code: 'Coyote Gen2', powerHp: '421–435 CV', years: '2015–2017', status: 'recommended', note: 'Iniezione indiretta pura: valvole sempre pulitissime.' },
@@ -2066,9 +2126,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 95,
+    symbolicVehicleTitle: 'Chevrolet Corvette C6',
+    symbolicVehicleFallbackTitle: 'Chevrolet Corvette',
     tagline: 'Un albero a camme centrale, zero cinghie e un cuore di granito.',
     ironicSummary: 'Il LEGO dei motori V8 americani.',
-    forumConsensus: 'LS1Tech: "Upgrade trunnion sui bilancieri e dura per sempre."',
+    forumConsensus: 'Architettura OHV ad aste e bilancieri estremamente robusta: sulle unità usate intensamente o elaborate conviene aggiornare i cuscinetti trunnion dei bilancieri e controllare lo smorzatore armonico anteriore.',
     tuningPotential: 'Camme + collettori = 500+ CV aspirati.',
     engineCodes: [
       { code: 'LS3 (6.2 NA)', powerHp: '432 CV', years: '2008–2015', status: 'recommended', note: 'Camaro SS / Corvette C6: affidabilità leggendaria.' },
@@ -2091,10 +2153,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Elettrico',
     verdictTier: 'solid',
     reliabilityScore: 89,
+    symbolicVehicleTitle: 'Tesla Model 3',
+    symbolicVehicleFallbackTitle: 'Volkswagen ID.3',
     tagline: 'Zero tagliandi olio e zero cinghie… ma gomme e braccetti pagano la coppia istantanea.',
     ironicSummary:
       'Su VW ID.3/ID.4, Peugeot e-208 e Tesla Model 3 hai pochissime parti meccaniche in movimento. I veri costi vanno su pneumatici XL, filtrini abitacolo e pulizia dischi freno che arrugginiscono.',
-    forumConsensus: 'r/TeslaMotors & Forum EV: "Fai due frenate forti a settimana per tenere puliti i dischi e controlla i braccetti anteriori verso gli 80-100k km."',
+    forumConsensus: 'Effettua periodicamente frenate meccaniche decise per rimuovere l’ossidazione superficiale dai dischi (poco sfruttati dalla rigenerazione) e verifica boccole e braccetti anteriori intorno agli 80–100.000 km.',
     tuningPotential: 'Cerchi forgiati aerodinamici, assetto coilover e pastiglie ad alte prestazioni.',
     engineCodes: [
       { code: 'VW APP310 / APP550', powerHp: '204 / 286 CV', years: '2020–2025', status: 'recommended', note: 'Piattaforma MEB trazione posteriore.' },
@@ -2120,9 +2184,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 96,
+    symbolicVehicleTitle: 'Honda Civic Type R',
+    symbolicVehicleFallbackTitle: 'Honda Civic',
     tagline: '8.400 giri in sicurezza mentre altri motori sarebbero già esplosi da un’ora.',
     ironicSummary: 'Magia nera ingegneristica Honda: basta tenere l’olio al livello giusto.',
-    forumConsensus: 'K20a.org: "Cambia olio MTF-3 al cambio e tendicatena verso i 150k km."',
+    forumConsensus: 'Usa olio cambio originale Honda MTF-3 per mantenere precisi i sincronizzatori, verifica il gioco valvole ogni 50–60.000 km e sostituisci il tendicatena verso i 140–160.000 km.',
     tuningPotential: 'K20A2 aspirato: +30 CV con RBC + Hondata; K20C1 turbo: 400+ CV facili.',
     engineCodes: [
       { code: 'K20A2 (EP3)', powerHp: '200 CV', years: '2001–2005', status: 'recommended', note: '8.000 giri aspirati puri: il re delle hot-hatch anni 2000.' },
@@ -2145,9 +2211,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Ibrido',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 98,
+    symbolicVehicleTitle: 'Toyota Corolla',
+    symbolicVehicleFallbackTitle: 'Toyota Prius',
     tagline: 'Zero frizione, zero alternatore, zero turbo: 600.000 km garantiti in taxi.',
     ironicSummary: 'Hanno eliminato tutto ciò che può rompersi. Pulisci la retina ventola batteria e basta.',
-    forumConsensus: 'r/Toyota: "Pulisci griglia batteria sotto il sedile dietro e fai EGR ai 120k km."',
+    forumConsensus: 'Mantieni sempre pulita la griglia di aspirazione della ventola batteria HV sotto il sedile posteriore, programma la pulizia dei condotti EGR verso i 100–120.000 km e usa olio 0W-20 / 0W-16 conforme.',
     tuningPotential: 'Hypermiling e gomme UHP.',
     engineCodes: [
       { code: '2ZR-FXE (1.8)', powerHp: '122 / 140 CV', years: '2016–2025', status: 'recommended', note: 'Il campione mondiale di affidabilità tra i tassisti.' },
@@ -2170,9 +2238,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 95,
+    symbolicVehicleTitle: 'Toyota Supra',
+    symbolicVehicleFallbackTitle: 'Lexus GS',
     tagline: 'Blocco in ghisa nato per 280 CV, capace di reggerne 1.000.',
     ironicSummary: '7 supporti di banco e bielle come martelli.',
-    forumConsensus: 'SupraForums: "Costa più trovare una scocca sana che preparare il motore."',
+    forumConsensus: 'Basamento in ghisa tra i più robusti mai prodotti; su un esemplare d’epoca verifica innanzitutto integrità della scocca, puleggia damper anteriore, cablaggi invecchiati dal calore e tenute delle turbine.',
     tuningPotential: 'Singolo turbo GTX35 + standalone = 700+ CV.',
     engineCodes: [
       { code: '2JZ-GTE (Non-VVTi)', powerHp: '280 / 330 CV', years: '1993–1997', status: 'recommended', note: 'Bielle leggermente più spesse e zero elettronica di fasatura.' },
@@ -2195,9 +2265,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 93,
+    symbolicVehicleTitle: 'Mazda MX-5',
+    symbolicVehicleFallbackTitle: 'Mazda 3',
     tagline: 'Due litri giapponesi senza turbo né complicazioni: puro divertimento su MX-5.',
     ironicSummary: 'Mazda ha ignorato il downsizing e ha vinto la gara sull’affidabilità.',
-    forumConsensus: 'Miata.net: "Olio buono e curve in montagna. Fine."',
+    forumConsensus: 'Motore aspirato molto longevo e semplice: rispetta i cambi olio ogni 10–15.000 km, sostituisci l’olio del cambio manuale ogni 60.000 km e ispeziona il tendicinghia idraulico dei servizi verso i 100.000 km.',
     tuningPotential: 'MX-5 ND2: collettori + mappa = 200 CV a 7.500 giri.',
     engineCodes: [
       { code: 'PE-VPS (ND1/ND2)', powerHp: '160 / 184 CV', years: '2015–2024', status: 'recommended', note: 'ND2 184 CV gira fino a 7.500 giri con albero e pistoni alleggeriti.' },
@@ -2220,9 +2292,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_shame',
     reliabilityScore: 44,
+    symbolicVehicleTitle: 'Subaru Impreza',
+    symbolicVehicleFallbackTitle: 'Subaru WRX',
     tagline: 'Suono boxer da brividi… e guarnizione testa / pistone #4 nel conto in banca.',
     ironicSummary: 'Trazione fantastica, ma devi montarci AOS e cooling mod sul cilindro 4.',
-    forumConsensus: 'NASIOC: "Metti sempre da parte il budget per i pistoni forgiati."',
+    forumConsensus: 'Evita affondi a pieno carico sotto i 3.000 giri, cambia olio 5W-40 ogni 5–8.000 km e valuta preventivamente un separatore vapori (AOS), la modifica raffreddamento cilindro 4 e il tubo pescante olio rinforzato.',
     tuningPotential: '320 CV stock; oltre solo con shortblock chiuso IAG.',
     engineCodes: [
       { code: 'EJ257', powerHp: '280 / 300 CV', years: '2006–2019', status: 'caution', note: 'WRX STI: leggenda su neve, ringland deboli.' },
@@ -2244,9 +2318,11 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 86,
+    symbolicVehicleTitle: 'Nissan Skyline GT-R',
+    symbolicVehicleFallbackTitle: 'Mitsubishi Lancer Evolution',
     tagline: 'Meccanica da rally e GT omologata per strada: dal 4G63T in ghisa al 3 cilindri GR Yaris.',
     ironicSummary: 'Dalla Skyline R34 e Lancer Evo IX fino alla pazzesca GR Yaris da 261/280 CV.',
-    forumConsensus: 'EvolutionM & GR-Yaris: "Rispetta cinghia contralberi sul 4G63 e spurgatura differenziali."',
+    forumConsensus: 'Sul 4G63 sostituisci sempre insieme distribuzione e cinghietta contralberi; su Evo e GR Yaris rispetta intervalli ravvicinati per oli cambio, ripartitore e differenziali attivi.',
     tuningPotential: '4G63T/RB26: 500+ CV; G16E-GTS GR Yaris: 320 CV con scarico+mappa.',
     engineCodes: [
       { code: 'RB26DETT', powerHp: '280 CV (dich.)', years: '1999–2002', status: 'recommended', note: 'Skyline R34 GT-R.' },
@@ -2270,10 +2346,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 78,
+    symbolicVehicleTitle: 'Volkswagen Golf VI',
+    symbolicVehicleFallbackTitle: 'Volkswagen Polo',
     tagline: '23 km/l reali, ma sui CAYC di Golf 6 controlla gli iniettori Siemens e la valvola EGR!',
     ironicSummary:
       'Stesso schema dei fratelli maggiori: il 1.6 TDI EA189 (CAYC su Golf 6/Polo/A3) aveva iniettori piezoelettrici Siemens delicati e valvola EGR nascosta dietro al motore. Dal 2013 con l’EA288 (CLHA/CXXB/DGTE) e iniezione Bosch è diventato molto più robusto.',
-    forumConsensus: 'VWClubItalia: "Evita il CAYC per soli tragitti da 3 km o metti in conto EGR e iniettori; ottimo invece il DGTE 115 CV sulla Golf 7.5."',
+    forumConsensus: 'Evita il codice CAYC (iniettori Siemens e radiatore EGR delicati) se percorri solo tragitti brevi urbani; molto più equilibrati e longevi gli EA288 con iniezione Bosch (CLHA / CXXB / DGTE).',
     tuningPotential: 'Stage 1: CAYC (105 → 135 CV), DGTE (115 → 145 CV).',
     engineCodes: [
       { code: 'CAYC', powerHp: '105 CV', years: '2009–2013', status: 'caution', note: 'Golf VI / A3 8P / Polo: iniettori Siemens e radiatore EGR soggetti a guasti.' },
@@ -2297,10 +2375,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 93,
+    symbolicVehicleTitle: 'Volkswagen Golf IV',
+    symbolicVehicleFallbackTitle: 'Audi TT',
     tagline: 'Cinque valvole per cilindro, ghisa indistruttibile e il cuore della Golf IV GTI & S3 8L.',
     ironicSummary:
       'Un motore che ha cresciuto un’intera generazione di appassionati: 300+ CV sul BAM con bielle o anche solo K04 + scarico. Cambia la cinghia ogni 90k km, metti 4 bobine buone e portalo a 350.000 km.',
-    forumConsensus: 'ClubGolf & Audisport: "AGU ha i condotti testa larghi (Big Port); BAM ha pistoni forgiati a bassa compressione di serie!"',
+    forumConsensus: 'Il codice AGU offre testata Big Port molto ricercata, mentre BAM/APX dispongono di pistoni forgiati a bassa compressione di serie; su tutti controlla i tubi PCV in gomma e monta pompa acqua con girante metallica.',
     tuningPotential: 'AUM/AUQ (150/180 → 220 CV Stage 1); BAM (225 → 270 CV Stage 1 / 380+ CV Big Turbo).',
     engineCodes: [
       { code: 'AGU', powerHp: '150 CV', years: '1997–2001', status: 'recommended', note: 'Testata Big Port e acceleratore a cavo: oro per elaboratori.' },
@@ -2324,10 +2404,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Ibrido',
     verdictTier: 'solid',
     reliabilityScore: 86,
+    symbolicVehicleTitle: 'Volkswagen Golf VIII',
+    symbolicVehicleFallbackTitle: 'Volkswagen T-Roc',
     tagline: 'Spegnimento 2 cilindri su 4, turbo VGT e fino a 20 km/l su Golf 7.5 & Golf 8.',
     ironicSummary:
       'L’evoluzione moderna del 1.4 EA211: sui primissimi esemplari 2018 con cambio manuale (DADA) saltellava un po’ a freddo ("kangarooing"), risolto poi con aggiornamento centralina. Meccanicamente è molto pulito.',
-    forumConsensus: 'Golf7/8 Club: "Verifica l’aggiornamento software anti-strappi sulle prime 2018; sull’eTSI 48V Golf 8 occhio alla batteria ausiliaria 48V."',
+    forumConsensus: 'Sui primi 1.5 TSI 2018 con cambio manuale verifica l’aggiornamento software ECU anti-strappi a freddo; sugli eTSI 48V controlla richiami software dell’alternatore-starter e stato della batteria 48V.',
     tuningPotential: 'Stage 1: 150 → 180 CV con erogazione piena.',
     engineCodes: [
       { code: 'DADA / DPCA', powerHp: '150 CV', years: '2017–2023', status: 'recommended', note: 'Golf 7.5 / T-Roc / Leon / Octavia: cinghia distribuzione lunga durata.' },
@@ -2350,10 +2432,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 84,
+    symbolicVehicleTitle: 'Alfa Romeo Giulietta (2010)',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo 4C',
     tagline: 'Il vero cuore sportivo di Alfa 159 TBi, Giulietta QV e 4C: 240 CV italiani.',
     ironicSummary:
       'Iniezione diretta, doppio variatore di fase e scavenging per azzerare il turbo-lag: spinge forte già a 1.800 giri. Unica regola d’oro: cambia l’olio ogni 10k km e verifica il tubicino di mandata olio turbina!',
-    forumConsensus: 'ClubAlfa: "Sulle 159/Giulietta 235 CV in ghisa sostituisci il tubo mandata olio turbo con quello aggiornato isolato termicamente!"',
+    forumConsensus: 'Sui primi 1.750 TBi con blocco in ghisa (200/235 CV) sostituisci il tubo mandata olio turbina con la versione aggiornata isolata termicamente e cambia olio 5W-40 max ogni 10.000 km.',
     tuningPotential: 'Stage 1 + downpipe = 275-285 CV con coppia esplosiva.',
     engineCodes: [
       { code: '939B1000 / 940A1000', powerHp: '200 / 235 CV', years: '2009–2014', status: 'caution', note: 'Blocco ghisa: isolare/cambiare tubo mandata olio turbina!' },
@@ -2376,10 +2460,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 90,
+    symbolicVehicleTitle: 'BMW Serie 3 (F30)',
+    symbolicVehicleFallbackTitle: 'BMW Serie 3 (E46)',
     tagline: 'L’M54 a benzina è velluto puro; il B47 diesel invece ha finalmente sepolto l’incubo N47.',
     ironicSummary:
       'Se vuoi una BMW E46 benzina prendi l’M54 (controlla solo la vaschetta acqua in plastica!). Se vuoi un 2.0 diesel moderno prendi il B47 post-2015: hanno riprogettato pattini e catena e fa 300k km.',
-    forumConsensus: 'BMWPassion: "B47 (dal 2015) è la notte e il giorno rispetto all’N47. Sull’M54 fai il kit raffreddamento a 120k km e vivi felice."',
+    forumConsensus: 'Il B47 (dal 2015) risolve in larga parte le criticità catena dell’N47 (verifica solo il richiamo ufficiale radiatore EGR). Sull’M54 benzina programma il rinnovo del circuito di raffreddamento intorno ai 120.000 km.',
     tuningPotential: 'B47 190 CV → 225 CV puliti; M54 aspirato → scarico e mappa.',
     engineCodes: [
       { code: 'M54B25 / M54B30', powerHp: '192 / 231 CV', years: '2000–2006', status: 'recommended', note: '6 cilindri in linea aspirato immortale su E46/E39/Z4.' },
@@ -2402,10 +2488,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'solid',
     reliabilityScore: 87,
+    symbolicVehicleTitle: 'Mercedes-Benz Classe C',
+    symbolicVehicleFallbackTitle: 'Mercedes-Benz Classe A',
     tagline: 'Dall’OM651 dei taxi tedeschi fino ai 421 CV del 2.0 AMG fatto a mano ad Affalterbach.',
     ironicSummary:
       'L’M139 della A45 S AMG tira fuori 210 CV/litro restando affidabile; l’OM651 diesel invece ha salvato la reputazione dei tassisti dopo qualche tendicatena sulle primissime 2009.',
-    forumConsensus: 'MBWorld: "One Man, One Engine sull’M139 regge benissimo; sull’OM651 scegli modelli dal 2012 in poi."',
+    forumConsensus: 'L’M139 AMG regge bene l’elevata potenza specifica se tagliandato puntualmente (motore + cambio Speedshift); sull’OM651 diesel preferisci gli esemplari dal 2012 in poi e controlla il supporto filtro olio.',
     tuningPotential: 'M139 (421 → 480+ CV Stage 1); OM651 220d (170 → 205 CV).',
     engineCodes: [
       { code: 'OM651 DE22', powerHp: '170 / 204 CV', years: '2011–2019', status: 'recommended', note: 'Motore da 400k km sulle Classe C/E; controllare tendicatena e supporti filtro.' },
@@ -2429,10 +2517,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 93,
+    symbolicVehicleTitle: 'Fiat Grande Punto',
+    symbolicVehicleFallbackTitle: 'Fiat 500L',
     tagline: '77 o 95 CV aspirati a prova di bomba: zero turbine, costi minimi, digerisce il GPL.',
     ironicSummary:
       'La versione 77 CV 8 valvole va ancora piano come il 1.2 ma non rompe mai nulla (e se salta la cinghia sul vecchio 8V non piega nemmeno le valvole!). Lo StarJet 16V da 95 CV gira più alto ma consuma un filo d’olio se strapazzato.',
-    forumConsensus: 'AutoPareri & PuntoClub: "350A1000 77 CV è eterno anche a GPL. Sul 16V controlla il livello olio ogni 3.000 km."',
+    forumConsensus: 'Il 1.4 8V 77 CV (350A1000) è molto resistente anche a GPL e costa pochissimo da mantenere; sul 1.4 16V 95 CV verifica periodicamente il livello olio tra un tagliando e l’altro.',
     tuningPotential: 'Aspirato puro: filtro a pannello + scarico inox giusto per il sound.',
     engineCodes: [
       { code: '350A1000 (8V)', powerHp: '77 CV', years: '2005–2018', models: 'Fiat Grande Punto, Punto Evo, 500L, Qubo, Lancia Musa', status: 'recommended', note: 'Semplicità totale: cinghia economica e zero componenti complessi.' },
@@ -2455,10 +2545,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 82,
+    symbolicVehicleTitle: 'Volkswagen Polo',
+    symbolicVehicleFallbackTitle: 'Audi A2',
     tagline: 'Rumore da trattorino indistruttibile: 24 km/l su Polo, Ibiza e Fabia (occhio al contralbero!).',
     ironicSummary:
       'Sembra mezzo 1.9 TDI tagliato col flessibile (e infatti lo è davvero!). Vibra come un frullatore al semaforo, ma gli esemplari AMF 75 CV e BNM 70 CV fanno 350.000 km ridendo sui costi.',
-    forumConsensus: 'PoloClubItalia: "AMF e BNM muli veri. Su BNV/BMS verifica catenella contralbero di equilibratura intorno ai 160k km."',
+    forumConsensus: 'I 1.4 TDI 3 cilindri AMF e BNM offrono consumi bassissimi e lunga durata; sui codici PDE verifica tenditore e catenella del contralbero di equilibratura intorno ai 150–160.000 km.',
     tuningPotential: 'AMF/BAY 75 CV → 100 CV briosi su scocca leggera.',
     engineCodes: [
       { code: 'AMF / BAY', powerHp: '75 CV', years: '1999–2005', models: 'VW Polo 6N2/9N, Lupo, Audi A2 1.4 TDI, SEAT Ibiza 6L, Škoda Fabia', status: 'recommended', note: 'PDE 3 cilindri Euro 3 senza DPF: consumi record oltre 23 km/l.' },
@@ -2482,10 +2574,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 92,
+    symbolicVehicleTitle: 'Peugeot 307',
+    symbolicVehicleFallbackTitle: 'Peugeot 308',
     tagline: 'Il miglior diesel francese della storia: i primi 90/110 CV RHY/RHZ erano praticamente eterni.',
     ironicSummary:
       'Mentre il 1.2 PureTech fa piangere i meccanici, il vecchio 2.0 HDi DW10 è stato talmente solido da finire sotto il cofano anche di Ford Focus/Mondeo, Volvo V50/V60 e Fiat Scudo/Ulysse.',
-    forumConsensus: 'PassionePeugeot: "Un 2.0 HDi 90 CV RHY su 206/307/Xsara arriva a 400k km con la sola cinghia. Sui BlueHDi controlla solo il serbatoio AdBlue."',
+    forumConsensus: 'I 2.0 HDi RHY/RHZ (90/110 CV senza FAP) sono tra i diesel più longevi della categoria; sui successivi BlueHDi DW10F la meccanica resta solida ma occorre prevenire cristallizzazioni del serbatoio AdBlue.',
     tuningPotential: '136/150 CV mappati superano i 180 CV con ottima affidabilità.',
     engineCodes: [
       { code: 'RHY / RHZ', powerHp: '90 / 110 CV', years: '1999–2006', models: 'Peugeot 206, 307, 406, Citroën Xsara, C5, Berlingo', status: 'recommended', note: '8 valvole Common Rail Bosch senza FAP: leggenda francese assoluta.' },
@@ -2509,10 +2603,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 91,
+    symbolicVehicleTitle: 'Renault Clio',
+    symbolicVehicleFallbackTitle: 'Renault Mégane',
     tagline: 'Dai 105 CV indistruttibili della Dacia/Clio ai 265 CV delle Clio RS e Mégane RS!',
     ironicSummary:
       'Prima del downsizing, Renault faceva benzina in ghisa come il K4M e l’F4R delle Clio RS / Mégane RS che reggono cordoli e track day tutto il weekend chiedendo solo olio buono e puleggia variatore di fase fresca.',
-    forumConsensus: 'RenaultSportItalia: "F4R / F4Rt è granitico in pista. Cambia le bobine Sagem se saltano e fa la distribuzione in orario!"',
+    forumConsensus: 'Gli F4R ed F4Rt sopportano bene anche l’uso sportivo intenso: sostituisci le vecchie bobine Sagem con Beru/Denso ed esegui sempre la distribuzione ogni 5–6 anni usando dime ufficiali Renault e variatore di fase nuovo.',
     tuningPotential: 'Mégane RS F4Rt 250/265 → 310 CV facili di mappa + intercooler.',
     engineCodes: [
       { code: 'K4M (1.6 16V)', powerHp: '105–115 CV', years: '1999–2016', models: 'Renault Clio II/III, Mégane II/III, Dacia Duster/Sandero, Twingo RS (133 CV)', status: 'recommended', note: 'Aspirato semplicissimo da 300k km (ottimo anche a GPL); occhio solo alle 4 bobine matita.' },
@@ -2536,10 +2632,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Diesel',
     verdictTier: 'solid',
     reliabilityScore: 84,
+    symbolicVehicleTitle: 'Ford Focus',
+    symbolicVehicleFallbackTitle: 'Ford Fiesta',
     tagline: 'I vecchi 1.6 TDCi soffrivano la sporcizia turbo; gli 8V post-2011 e i 2.0 TDCi sono grandi stradisti.',
     ironicSummary:
       'Sul primo 1.6 TDCi 16V (HHJA/G8DA condiviso con Peugeot) il filtrino olio nel raccordo turbo era una trappola mortale se usavi olio scadente. Dal 2011 col passaggio alle 8 valvole (T1DA) e sui 2.0 TDCi l’affidabilità è salita alle stelle.',
-    forumConsensus: 'FordFocusClub: "Sul 1.6 TDCi 16V togli il filtrino sul tubo olio turbina; meglio ancora scegli il 1.6/1.5 8V post-2011 o il 2.0 TDCi."',
+    forumConsensus: 'Sul 1.6 TDCi 16V pre-2011 sostituisci subito le rondelle iniettori se sfiatano e verifica pulizia coppa e linea olio turbina; gli 8V post-2011 (1.5/1.6 TDCi) e i 2.0 TDCi garantiscono un’affidabilità nettamente superiore.',
     tuningPotential: '1.5/1.6 8V 115 CV → 140 CV; 2.0 TDCi 150 → 185 CV.',
     engineCodes: [
       { code: 'HHJA / G8DA (1.6 TDCi 16V)', powerHp: '90 / 109 CV', years: '2004–2010', models: 'Ford Fiesta Mk6, Focus Mk2, C-Max, Volvo C30/V50 1.6D', status: 'caution', note: 'Sensibile a rondelle iniettori e sporcizia nel tubo mandata olio turbo.' },
@@ -2563,10 +2661,12 @@ export const ENGINES_WIKI: EngineWiki[] = [
     fuelType: 'Benzina',
     verdictTier: 'hall_of_fame',
     reliabilityScore: 94,
+    symbolicVehicleTitle: 'Honda Civic',
+    symbolicVehicleFallbackTitle: 'Honda Accord',
     tagline: 'L’affidabilità giapponese fatta motore: catena eterna, zero turbo su 1.8 e un diesel mai rotto.',
     ironicSummary:
       'Il 1.8 i-VTEC R18 della Civic VIII/IX è così affidabile da risultare quasi noioso per i meccanici: 140 CV, catena che non si cambia mai e 16 km/l in extraurbano. E il primo diesel progettato in casa Honda (2.2 N22) nacque perfetto al primo colpo.',
-    forumConsensus: 'CivicInfo & HondaClubItalia: "R18 1.8 i-VTEC e K20 sono eterni. Sul 2.2 i-CTDi controlla solo la frizione/collettore scarico fessurato sui 2004-2006."',
+    forumConsensus: 'L’1.8 i-VTEC (R18) è tra i benzina aspirati più affidabili del segmento (ricorda il gioco valvole periodico). Sul 2.2 i-CTDi 2004–2006 controlla eventuali crepe del collettore di scarico e lo stato della frizione.',
     tuningPotential: 'Aspirato R18: affidabilità pura; 1.5 VTEC Turbo (L15B7) → 215 CV.',
     engineCodes: [
       { code: 'R18A2 / R18Z4 (1.8 i-VTEC)', powerHp: '140 / 142 CV', years: '2006–2017', models: 'Honda Civic VIII/IX, HR-V, Accord', status: 'recommended', note: 'Distribuzione a catena eterna, consumi bassi, zero guasti cronici.' },
@@ -2580,6 +2680,444 @@ export const ENGINES_WIKI: EngineWiki[] = [
       { id: 'hnd-100', kmThreshold: 100000, componentName: 'Candele Iridium & Cinghia servizi', severity: 'info', whatItIs: 'Sostituzione lunga durata.', symptoms: 'Calata resa agli alti.', estimatedCostEur: '150 – 240 €', preventionAndMods: 'Candele NGK Laser Iridium.' },
       { id: 'hnd-120', kmThreshold: 140000, componentName: 'Collettore scarico & Frizione (solo 2.2 Diesel)', severity: 'warning', whatItIs: 'Cricca collettore primi 2.2 N22A.', symptoms: 'Odore scarico fermo al semaforo.', estimatedCostEur: '450 – 900 €', preventionAndMods: 'Collettore modificato in ghisa.' },
       { id: 'hnd-180', kmThreshold: 200000, componentName: 'Ammortizzatori & Supporto motore idraulico', severity: 'info', whatItIs: 'Usura gomma/olio supporto destro.', symptoms: 'Vibrazione al minimo.', estimatedCostEur: '220 – 450 €', preventionAndMods: 'Motore e catena ancora freschi a 300k km.' },
+    ],
+  },
+
+  // ===================== ESPANSIONE WIKI EU / IT (15 MOTORI REALI) =====================
+  {
+    id: 'renault-13-tce',
+    code: '1.3 TCe / M282 (H5Ht · 115–163 CV)',
+    familyName: 'Renault-Nissan-Mercedes 1.3 Turbo 4 Cilindri',
+    group: 'EU_OTHER',
+    fuelType: 'Benzina',
+    verdictTier: 'solid',
+    reliabilityScore: 87,
+    symbolicVehicleTitle: 'Renault Clio',
+    symbolicVehicleFallbackTitle: 'Renault Captur',
+    tagline: 'Sviluppato insieme da Renault e Mercedes: catena vera, 4 cilindri fluidi e zero incubi da 1.2 TCe.',
+    ironicSummary:
+      'Ha spazzato via la brutta fama del vecchio 1.2 TCe H5Ft mangia-olio: monoblocco in alluminio con rivestimento Bore Spray Coating derivato dalla GT-R, catena robusta e consumi sorprendenti su Clio, Captur, Duster, Qashqai e Mercedes Classe A 180/200.',
+    forumConsensus:
+      'Sulle prime annate 2018–2020 tieni sotto controllo il corpo termostato in plastica (può trasudare liquido) e rispetta cambi olio 5W-30 RN17 ogni 15.000 km; meccanicamente è uno dei migliori piccoli 4 cilindri turbo recenti.',
+    tuningPotential: 'Stage 1 pulita porta il 140 CV a ~165–175 CV e il 160 CV fino a ~185 CV.',
+    engineCodes: [
+      { code: 'H5Ht (1.3 TCe 130/140)', powerHp: '130 / 140 CV', years: '2018–2025', models: 'Renault Clio V, Captur, Mégane IV, Arkana, Dacia Duster, Nissan Qashqai', status: 'recommended', note: '4 cilindri a catena molto elastico, consuma poco e ha risolto i problemi olio del vecchio 1.2.' },
+      { code: 'M282 DE14 (A180 / A200)', powerHp: '136 / 163 CV', years: '2018–2025', models: 'Mercedes-Benz Classe A W177, Classe B, CLA, GLA, GLB', status: 'recommended', note: 'Versione Mercedes con disattivazione cilindri; verificare solo tenuta termostato sulle 2018–2019.' },
+    ],
+    hotspotNotes: { engine: 'Catena distribuzione robusta + termostato in plastica da monitorare.', wheels: 'Freni proporzionati al segmento C.', exhaust: 'GPF integrato molto affidabile.', suspension: 'Comfort equilibrato.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'tce13-60', kmThreshold: 60000, componentName: 'Candele & Controllo corpo termostato', severity: 'warning', whatItIs: 'Alloggiamento termostato in plastica soggetto a micro-perdite sulle prime serie.', symptoms: 'Livello vaschetta refrigerante in lento calo.', estimatedCostEur: '240 – 380 €', preventionAndMods: 'Controllo visivo a ogni tagliando.' },
+      { id: 'tce13-100', kmThreshold: 100000, componentName: 'Cinghia servizi & Olio cambio EDC/7G-DCT', severity: 'info', whatItIs: 'Manutenzione doppia frizione e accessori.', symptoms: 'Innesti leggermente secchi a freddo.', estimatedCostEur: '280 – 420 €', preventionAndMods: 'Cambio olio doppia frizione ogni 60–80k km.' },
+      { id: 'tce13-120', kmThreshold: 120000, componentName: 'Bobine accensione & Pulizia valvole GDI', severity: 'info', whatItIs: 'Iniezione diretta ad alta pressione 250 bar.', symptoms: 'Leggera ruvidità al minimo.', estimatedCostEur: '220 – 360 €', preventionAndMods: 'Benzina additivata e olio RN17 / MB 229.71.' },
+      { id: 'tce13-180', kmThreshold: 180000, componentName: 'Verifica tendicatena & Pompa acqua', severity: 'info', whatItIs: 'Controllo rumore catena a freddo.', symptoms: 'Leggero ticchettio 1–2s.', estimatedCostEur: '450 – 850 €', preventionAndMods: 'Tagliandi max ogni 15.000 km.' },
+    ],
+  },
+  {
+    id: 'fiat-14-multiair',
+    code: '1.4 MultiAir & MultiAir Turbo (955A2000 / 940A2000)',
+    familyName: 'Fiat / Alfa Romeo / Jeep Elettro-Idraulico MultiAir',
+    group: 'STELLANTIS',
+    fuelType: 'Benzina',
+    verdictTier: 'solid',
+    reliabilityScore: 74,
+    symbolicVehicleTitle: 'Alfa Romeo Giulietta (2010)',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo MiTo',
+    tagline: 'Senza albero a camme di aspirazione: brillante e pronto, ma il modulo MultiAir odia l’olio sbagliato.',
+    ironicSummary:
+      'Basato sul blocco FIRE 16V, sostituisce la camma di aspirazione con attuatori elettro-idraulici comandati dalla pressione dell’olio motore. Se sbagli gradazione olio o allunghi i tagliandi oltre i 10–12.000 km, il modulo MultiAir (1.000+ €) presenta il conto.',
+    forumConsensus:
+      'Cambia olio rigorosamente ogni 10.000 km con specifica esatta Selenia/ACEA C3 5W-40 (o 0W-30 sui post-2014), pulisci il micro-filtrino del modulo MultiAir a ogni tagliando e sulle 2009–2011 verifica che monti già la revisione aggiornata del modulo.',
+    tuningPotential: 'Versioni 140/170 CV arrivano a ~195–205 CV con Stage 1 + scarico (oltre conviene il T-Jet).',
+    engineCodes: [
+      { code: '955A2000 / 955A7000 (2009–2011)', powerHp: '135 / 170 CV', years: '2009–2011', models: 'Alfa Romeo MiTo, Giulietta prime serie, Fiat Punto Evo', status: 'avoid', note: 'Prima serie del modulo MultiAir molto soggetta a guasto pompanti tra 70 e 110k km.' },
+      { code: '940A2000 / 55263624 (Rev. Aggiornata)', powerHp: '140 / 150 / 170 CV', years: '2012–2020', models: 'Alfa Romeo Giulietta, Fiat 500X, 124 Spider, Jeep Renegade / Compass', status: 'caution', note: 'Modulo aggiornato molto più affidabile, purché si cambi olio ogni 10k km e si pulisca il filtrino.' },
+    ],
+    hotspotNotes: { engine: 'Modulo elettro-idraulico MultiAir + micro-filtrino olio dedicato.', wheels: 'Freni solidi su Giulietta/500X.', exhaust: 'Suono grintoso sulle versioni 170 CV.', suspension: 'Buona dinamica.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'ma-60', kmThreshold: 60000, componentName: 'Pulizia/Sostituzione micro-filtrino olio MultiAir + Candele', severity: 'warning', whatItIs: 'Filtrino a rete avvitato nella testata che protegge i solenoidi MultiAir.', symptoms: 'Avviamento irregolare a freddo e spia motore P1061–P1064.', estimatedCostEur: '65 – 140 €', preventionAndMods: 'Pulirlo o sostituirlo ogni 30–40k km.' },
+      { id: 'ma-100', kmThreshold: 100000, componentName: 'Kit Distribuzione + Pompa acqua (ogni 5 anni)', severity: 'critical', whatItIs: 'Cinghia dentata a secco con interferenza.', symptoms: 'Nessun preavviso prima dello strappo.', estimatedCostEur: '380 – 560 €', preventionAndMods: 'Non superare mai i 5 anni.' },
+      { id: 'ma-120', kmThreshold: 120000, componentName: 'Modulo Elettro-Idraulico MultiAir (su prime serie)', severity: 'critical', whatItIs: 'Gruppo attuatori valvole aspirazione.', symptoms: 'Motore a 3 cilindri, mancata apertura valvole, errori P106x.', estimatedCostEur: '950 – 1.450 €', preventionAndMods: 'Olio esatto ogni 10.000 km e mai lasciare l’auto ferma mesi senza tagliando.' },
+      { id: 'ma-180', kmThreshold: 180000, componentName: 'Guarnizione separatore olio & Turbina Garrett', severity: 'info', whatItIs: 'Normale usura alta percorrenza.', symptoms: 'Trasudamento vapori.', estimatedCostEur: '250 – 650 €', preventionAndMods: 'Cool-down dopo uso sportivo.' },
+    ],
+  },
+  {
+    id: 'fiat-20-mjet',
+    code: '2.0 MultiJet II (940A4000 / 55263088 · 140–175 CV)',
+    familyName: 'Fiat / Alfa / Jeep 2.0 Common Rail',
+    group: 'STELLANTIS',
+    fuelType: 'Diesel',
+    verdictTier: 'solid',
+    reliabilityScore: 85,
+    symbolicVehicleTitle: 'Alfa Romeo Giulietta (2010)',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo 159',
+    tagline: 'L’evoluzione del 1.9 JTD su Giulietta, 159 e Jeep: gran coppia, ma occhio al gommino pescante olio!',
+    ironicSummary:
+      'Motore robusto e brillante per macinare autostrada su Alfa 159, Giulietta, Bravo, Fiat Freemont e Jeep Renegade/Compass 4x4. Unico vero tallone d’Achille noto in tutta Italia: l’O-ring in gomma tra coppa e pescante pompa olio che si indurisce col tempo.',
+    forumConsensus:
+      'Sostituisci preventivamente il gommino pescante olio in coppa (o monta la boccola in alluminio modificata) intorno ai 120–140.000 km: con una spesa contenuta eviti cali di pressione olio a freddo e il motore supera i 350.000 km.',
+    tuningPotential: 'Stage 1 su 140/150 CV porta a 180–185 CV e 420 Nm molto pieni.',
+    engineCodes: [
+      { code: '939B3000 / 940A4000', powerHp: '140 / 170 CV', years: '2009–2015', models: 'Alfa Romeo 159, Giulietta, Fiat Bravo, Sedici, Lancia Delta', status: 'recommended', note: 'Ottimo stradista: verificare gommino pescante olio e scambiatore EGR.' },
+      { code: '55263088 / 55283099', powerHp: '140 / 150 / 175 CV', years: '2014–2021', models: 'Alfa Romeo Giulietta TCT, Jeep Renegade, Compass, Cherokee, Fiat 500X', status: 'recommended', note: 'MultiJet II Euro 6 con grande coppia ai bassi; fare tagliandi olio 0W-30 C2 ogni 15k km.' },
+    ],
+    hotspotNotes: { engine: 'Gommino pescante pompa olio in coppa + scambiatore EGR.', wheels: 'Freni 305/330 mm adeguati.', exhaust: 'DPF vicino turbina efficiente in extraurbano.', suspension: 'Buona tenuta su Giulietta/159.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'mjt20-60', kmThreshold: 60000, componentName: 'Scambiatore EGR & Tubo depressione', severity: 'info', whatItIs: 'Possibile trasudamento refrigerante dallo scambiatore in plastica.', symptoms: 'Calo lento livello vaschetta.', estimatedCostEur: '240 – 380 €', preventionAndMods: 'Controllo visivo a caldo.' },
+      { id: 'mjt20-120', kmThreshold: 120000, componentName: 'Kit Distribuzione + Pompa acqua + Gommino pescante olio', severity: 'critical', whatItIs: 'Cinghia dentata e guarnizione aspirazione olio in coppa.', symptoms: 'Messaggio "Insufficiente pressione olio" per 2 secondi all’avvio invernale.', estimatedCostEur: '480 € distribuzione / +250 € flangia pescante', preventionAndMods: 'Installare modifica flangia alluminio pescante.' },
+      { id: 'mjt20-160', kmThreshold: 160000, componentName: 'Volano bimassa & Frizione / Olio TCT', severity: 'warning', whatItIs: 'Usura da coppia elevata (350–380 Nm).', symptoms: 'Vibrazione al minimo o slittamento.', estimatedCostEur: '750 – 1.150 €', preventionAndMods: 'Kit LuK/Valeo.' },
+      { id: 'mjt20-200', kmThreshold: 200000, componentName: 'Pulizia collettore aspirazione & DPF', severity: 'info', whatItIs: 'Depositi fuliggine ad alto chilometraggio.', symptoms: 'Rigenerazioni ravvicinate.', estimatedCostEur: '350 – 600 €', preventionAndMods: 'Gasolio di qualità e tratte extraurbane.' },
+    ],
+  },
+  {
+    id: 'vag-10-tsi',
+    code: '1.0 TSI 3 Cilindri (CHZJ / DKRF / DLAA · 95–115 CV)',
+    familyName: 'VW Group EA211 1.0 Turbo (Cinghia a Secco)',
+    group: 'VAG',
+    fuelType: 'Benzina',
+    verdictTier: 'hall_of_fame',
+    reliabilityScore: 88,
+    symbolicVehicleTitle: 'Volkswagen Polo',
+    symbolicVehicleFallbackTitle: 'Volkswagen Golf VII',
+    tagline: 'L’anti-PureTech di casa VW: 3 cilindri turbo con cinghia a SECCO che non si sbriciola e fa 19 km/l.',
+    ironicSummary:
+      'Montato su milioni di Polo, Golf, T-Cross, T-Roc, Audi A1, SEAT Ibiza/Arona e Škoda Fabia/Kamiq. A differenza di PureTech ed EcoBoost, la cinghia distribuzione è a secco (zero bagno d’olio!), scalda in un attimo e fila via liscio oltre i 200.000 km.',
+    forumConsensus:
+      'Uno dei 3 cilindri turbo più affidabili sul mercato grazie alla cinghia a secco. Unico controllo ricorrente: lubrificare lo snodo esterno dell’astina wastegate per evitare che si ossidi e cambi olio ogni 15.000 km.',
+    tuningPotential: 'Versione 95/110 CV → 130–135 CV briosi in Stage 1.',
+    engineCodes: [
+      { code: 'CHZL / CHZJ', powerHp: '95 / 115 CV', years: '2015–2020', models: 'VW Polo, Golf 7/7.5, T-Cross, T-Roc, Audi A1, SEAT Ibiza, Škoda Fabia', status: 'recommended', note: 'Cinghia a secco a lunga durata, zero problemi cronici gravi.' },
+      { code: 'DKRF / DLAA (Evo)', powerHp: '95 / 110 / 115 CV', years: '2020–2026', models: 'VW Polo, Golf 8, Taigo, T-Cross, Audi A1/A3, Škoda Kamiq/Scala', status: 'recommended', note: 'Ciclo Miller + turbo VGT sulle ultime versioni Evo: consumi record in extraurbano.' },
+    ],
+    hotspotNotes: { engine: 'Cinghia a secco + pompa acqua sul lato cambio.', wheels: 'Freni leggeri ed economici.', exhaust: 'GPF silenzioso.', suspension: 'Comfort cittadino MQB A0.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'tsi10-60', kmThreshold: 60000, componentName: 'Candele 3 cilindri & Lubrificazione astina wastegate', severity: 'info', whatItIs: 'Lo snodo esterno della wastegate può prendere gioco o ossidarsi.', symptoms: 'Leggero tintinnio metallico in rilascio o spia EPC.', estimatedCostEur: '120 – 220 €', preventionAndMods: 'Grasso ceramico ad alta temperatura sullo snodo.' },
+      { id: 'tsi10-100', kmThreshold: 100000, componentName: 'Pompa acqua lato cambio & Cinghietta dedicata', severity: 'warning', whatItIs: 'Gruppo pompa acqua/termostato comandato da cinghia dedicata.', symptoms: 'Piccola perdita antigelo lato guidatore.', estimatedCostEur: '320 – 480 €', preventionAndMods: 'Controllo visivo ai tagliandi.' },
+      { id: 'tsi10-150', kmThreshold: 150000, componentName: 'Ispezione / Sostituzione cinghia distribuzione a secco', severity: 'warning', whatItIs: 'Cinghia rinforzata EA211 a lunga vita.', symptoms: 'Screpolature visibili ispezionando il carter.', estimatedCostEur: '480 – 680 €', preventionAndMods: 'Sostituirla preventivamente intorno ai 160–180k km / 8–10 anni.' },
+      { id: 'tsi10-180', kmThreshold: 180000, componentName: 'Frizione / Cambio DSG DQ200', severity: 'info', whatItIs: 'Usura normale.', symptoms: 'Strappo in partenza.', estimatedCostEur: '550 – 1.250 €', preventionAndMods: 'Cambio manuale molto longevo.' },
+    ],
+  },
+  {
+    id: 'vag-20-tdi-evo',
+    code: '2.0 TDI Evo Twin-Dosing (DTSA / DTUA · 115–200 CV)',
+    familyName: 'VW Group EA288 Evo Euro 6d Dual-SCR',
+    group: 'VAG',
+    fuelType: 'Diesel',
+    verdictTier: 'solid',
+    reliabilityScore: 86,
+    symbolicVehicleTitle: 'Volkswagen Golf VIII',
+    symbolicVehicleFallbackTitle: 'Audi A3',
+    tagline: 'Doppio iniettore AdBlue, monoblocco in alluminio sulle 150 CV e 22 km/l a 130 km/h reali.',
+    ironicSummary:
+      'La generazione più moderna del 2.0 TDI su Golf 8, Audi A3 8Y, Octavia IV, Tiguan e Passat: abbatte gli NOx dell’80% grazie al doppio catalizzatore SCR (Twin-Dosing) e gira silenzioso come un benzina in autostrada.',
+    forumConsensus:
+      'Meccanica matura e consumi imbattibili in autostrada; tieni d’occhio i sensori NOx/temperatura scarico e usa un anti-cristallizzante a ogni rabbocco AdBlue per evitare guasti ai due iniettori urea.',
+    tuningPotential: 'DTSA 150 CV → 185–190 CV Stage 1 con DPF/SCR intatti.',
+    engineCodes: [
+      { code: 'DSUD / DTSA', powerHp: '115 / 150 CV', years: '2020–2026', models: 'VW Golf 8, Tiguan, Passat, Audi A3 8Y, SEAT Leon IV, Škoda Octavia IV', status: 'recommended', note: 'Blocco in alluminio alleggerito, Twin-Dosing Euro 6d/6e ed efficienza da primato.' },
+      { code: 'DTUA', powerHp: '200 CV', years: '2020–2026', models: 'VW Golf 8 GTD, Tiguan 4Motion, Škoda Octavia RS TDI, Audi Q3 40 TDI', status: 'caution', note: 'Potentissimo e veloce; su alcuni lotti 2020–2021 verificare eventuale consumo olio tra tagliandi.' },
+    ],
+    hotspotNotes: { engine: 'EA288 Evo alluminio + doppio SCR AdBlue.', wheels: 'Freni 312/340 mm.', exhaust: 'Doppio iniettore AdBlue Twin-Dosing.', suspension: 'Multilink su 150/200 CV.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'evo-60', kmThreshold: 60000, componentName: 'Tagliando DSG DQ381 + Verifica iniettori AdBlue', severity: 'info', whatItIs: 'Cambio olio 7 marce a bagno d’olio e controllo cristalli SCR.', symptoms: 'Messaggio anomalia AdBlue sul cruscotto.', estimatedCostEur: '280 – 400 €', preventionAndMods: 'Additivo anti-cristallizzante a ogni rabbocco AdBlue.' },
+      { id: 'evo-120', kmThreshold: 120000, componentName: 'Sensori NOx / Pressione differenziale DPF', severity: 'warning', whatItIs: 'Elettronica controllo emissioni Euro 6d.', symptoms: 'Spia motore gialla senza perdita di potenza.', estimatedCostEur: '320 – 580 €', preventionAndMods: 'Non interrompere spesso le rigenerazioni.' },
+      { id: 'evo-150', kmThreshold: 150000, componentName: 'Kit Distribuzione + Pompa acqua elettrica/meccanica', severity: 'critical', whatItIs: 'Manutenzione fasatura EA288 Evo.', symptoms: 'Temperatura instabile.', estimatedCostEur: '580 – 820 €', preventionAndMods: 'Anticipare rispetto ai 210k km nominali se fai molta città.' },
+      { id: 'evo-200', kmThreshold: 200000, componentName: 'Lavaggio DPF & Volano bimassa', severity: 'info', whatItIs: 'Normale accumulo ceneri ad alte percorrenze.', symptoms: 'Rigenerazioni frequenti.', estimatedCostEur: '650 – 1.250 €', preventionAndMods: 'Olio 0W-30 VW 507.00 ogni 15k km.' },
+    ],
+  },
+  {
+    id: 'bmw-b48-20t',
+    code: 'B48 2.0 Turbo (B48B20 · 184–306 CV)',
+    familyName: 'BMW / MINI Modular Closed-Deck Inline-4',
+    group: 'EU_OTHER',
+    fuelType: 'Benzina',
+    verdictTier: 'hall_of_fame',
+    reliabilityScore: 89,
+    symbolicVehicleTitle: 'BMW Serie 3 (G20)',
+    symbolicVehicleFallbackTitle: 'MINI Hatch',
+    tagline: 'Due terzi del leggendario B58: chiuso l’incubo N20, ora il 2.0 turbo BMW è un vero orologio svizzero.',
+    ironicSummary:
+      'Condivide architettura modulare, pistoni e bielle con il 6 cilindri B58: ha sostituito il delicato N20 eliminando i guasti alla catena e regalando erogazione piena su BMW 128ti, 320i, 330i, Z4, Supra 2.0 e MINI Cooper S / JCW.',
+    forumConsensus:
+      'Meccanicamente solidissimo: l’unico punto debole ricorrente verso gli 80–110.000 km riguarda tubicini, raccordi e scatola filtro olio in plastica del circuito di raffreddamento, da aggiornare con ricambi rinforzati.',
+    tuningPotential: 'Stage 1 porta facilmente 320i (184 → 250 CV) e 330i / JCW (258 → 305 CV).',
+    engineCodes: [
+      { code: 'B48A20 / B48B20M0', powerHp: '184 / 192 / 231 CV', years: '2014–2020', models: 'BMW 120i, 220i, 320i F30, MINI Cooper S & JCW F56', status: 'recommended', note: 'Ottima affidabilità; sostituire il tubicino sfiato vaschetta refrigerante aggiornato.' },
+      { code: 'B48B20O1 / TU1', powerHp: '258 / 306 CV', years: '2019–2025', models: 'BMW 330i G20, M135i, 128ti, Z4 sDrive30i, Toyota Supra 2.0, MINI JCW GP', status: 'recommended', note: 'Evoluzione Technical Update con testa rivista, pompa alta pressione potenziata e affidabilità al top.' },
+    ],
+    hotspotNotes: { engine: 'Closed-deck robusto; controllare raccordi plastica circuito acqua.', wheels: 'Impianti M Sport eccellenti.', exhaust: 'Sound brillante su Cooper S/JCW e 330i.', suspension: 'Bilanciamento BMW/MINI.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'b48-60', kmThreshold: 60000, componentName: 'Candele & Tubicino sfiato vaschetta refrigerante', severity: 'warning', whatItIs: 'Il tubo sottile in plastica sopra la testata diventa fragile col calore.', symptoms: 'Odore di glicole o spia livello liquido.', estimatedCostEur: '160 – 260 €', preventionAndMods: 'Sostituire preventivamente col codice ricambio BMW aggiornato.' },
+      { id: 'b48-100', kmThreshold: 100000, componentName: 'Scatola filtro olio & Pompa acqua', severity: 'warning', whatItIs: 'Corpo scambiatore olio/acqua in plastica sotto il collettore.', symptoms: 'Perdita refrigerante lenta sul fianco sinistro.', estimatedCostEur: '650 – 1.050 €', preventionAndMods: 'Esistono kit scatola filtro in alluminio aftermarket.' },
+      { id: 'b48-120', kmThreshold: 120000, componentName: 'Olio cambio ZF 8HP / Aisin 8 & Supporti motore', severity: 'info', whatItIs: 'Supporto idraulico destro (soprattutto su MINI F56) e fluidi cambio.', symptoms: 'Vibrazione al minimo.', estimatedCostEur: '350 – 550 €', preventionAndMods: 'Tagliando cambio ogni 80–100k km.' },
+      { id: 'b48-180', kmThreshold: 180000, componentName: 'Valvola PCV coperchio punterie & Iniettori', severity: 'info', whatItIs: 'Normale manutenzione alta percorrenza.', symptoms: 'Fischio dal tappo olio.', estimatedCostEur: '350 – 650 €', preventionAndMods: 'Olio LL-04 / LL-17FE ogni 12–15k km.' },
+    ],
+  },
+  {
+    id: 'bmw-b38-15t',
+    code: 'B38 1.5 3 Cilindri Turbo (B38A15 · 102–140 CV)',
+    familyName: 'BMW / MINI Modular 1.5 Inline-3',
+    group: 'EU_OTHER',
+    fuelType: 'Benzina',
+    verdictTier: 'solid',
+    reliabilityScore: 81,
+    symbolicVehicleTitle: 'MINI Hatch',
+    symbolicVehicleFallbackTitle: 'BMW Serie 1',
+    tagline: 'Mezzo B58 per MINI Cooper e BMW Serie 1/X1: brillante e parco, ma controlla i supporti motore.',
+    ironicSummary:
+      'Stessa filosofia modulare di B48 e B58 tagliata a 3 cilindri da 500 cc ciascuno. Ha mandato in pensione il problematico 1.6 Prince su MINI F56 e BMW 118i/X1 18i con un salto netto di affidabilità.',
+    forumConsensus:
+      'Molto più sano del vecchio 1.6 THP Prince; verifica il richiamo bronzine assiali sulle sole prime 2014–2015 con cambio manuale e metti in conto il supporto motore superiore destro intorno ai 70–90.000 km.',
+    tuningPotential: 'Stage 1 porta 136 CV a ~165 CV mantenendo consumi contenuti.',
+    engineCodes: [
+      { code: 'B38A15A (2014–2015)', powerHp: '136 CV', years: '2014–2015', models: 'MINI Cooper F56, BMW 218i Active Tourer', status: 'caution', note: 'Verificare esecuzione campagna richiamo BMW su bronzine reggispinta albero motore.' },
+      { code: 'B38A15M0 / TU (2016+)', powerHp: '109 / 136 / 140 CV', years: '2016–2025', models: 'BMW 118i F40, X1 sDrive18i, MINI One/Cooper F56', status: 'recommended', note: 'Aggiornato e affidabile; controllare periodicamente supporto motore destro e termostato.' },
+    ],
+    hotspotNotes: { engine: '3 cilindri modulare a catena; supporto destro sollecitato.', wheels: 'Freni leggeri.', exhaust: 'Timbro 3 cilindri gradevole.', suspension: 'Go-kart feeling su MINI.' },
+    euRecalls: [{ id: 'b38-eu1', date: '2016-03-10', component: 'Bronzine reggispinta albero motore (2014–2015)', summary: 'Usura anomala rasamento assiale sui primissimi lotti con cambio manuale.', remedy: 'Verifica gioco assiale e sostituzione in rete BMW.', region: 'EU' }],
+    milestones: [
+      { id: 'b38-60', kmThreshold: 60000, componentName: 'Supporto motore idraulico destro & Candele', severity: 'warning', whatItIs: 'Il tampone superiore destro su MINI/F40 cede spesso per le vibrazioni del 3 cilindri.', symptoms: 'Colpi secchi in accensione/spegnimento e vibrazione volante.', estimatedCostEur: '220 – 340 €', preventionAndMods: 'Ricambio aggiornato BMW/Lemförder.' },
+      { id: 'b38-100', kmThreshold: 100000, componentName: 'Valvola sfiato serbatoio & Raccordi raffreddamento', severity: 'info', whatItIs: 'Elettrovalvola vapori benzina e tubazioni acqua.', symptoms: 'Minimo irregolare subito dopo il rifornimento.', estimatedCostEur: '150 – 320 €', preventionAndMods: 'Sostituzione rapida elettrovalvola Bosch.' },
+      { id: 'b38-120', kmThreshold: 120000, componentName: 'Puleggia smorzatore & Cinghia servizi', severity: 'warning', whatItIs: 'Damper gommato anteriore.', symptoms: 'Cigolio a freddo.', estimatedCostEur: '280 – 450 €', preventionAndMods: 'Controllo visivo crepe gomma.' },
+      { id: 'b38-180', kmThreshold: 180000, componentName: 'Frizione / Cambio Steptronic 7G', severity: 'info', whatItIs: 'Manutenzione trasmissione.', symptoms: 'Slittamento.', estimatedCostEur: '650 – 1.000 €', preventionAndMods: 'Olio cambio ogni 80k km.' },
+    ],
+  },
+  {
+    id: 'merc-om654-20d',
+    code: '2.0d OM654 (OM654.920 · 150 / 194 / 200 CV)',
+    familyName: 'Mercedes-Benz All-Aluminum 2.0 Diesel',
+    group: 'EU_OTHER',
+    fuelType: 'Diesel',
+    verdictTier: 'solid',
+    reliabilityScore: 84,
+    symbolicVehicleTitle: 'Mercedes-Benz Classe E',
+    symbolicVehicleFallbackTitle: 'Mercedes-Benz Classe C',
+    tagline: 'L’erede tutto in alluminio dell’OM651: silenzioso e da 23 km/l, ma sulle 2016–2019 controlla i bilancieri!',
+    ironicSummary:
+      'Ha portato i diesel Mercedes nell’era Euro 6d-TEMP/6d con consumi bassissimi su Classe A, C, E e GLC. Sui primi esemplari 2016–2019 i bilancieri a rulli degli alberi a camme potevano usurarsi se si tiravano troppo gli intervalli olio.',
+    forumConsensus:
+      'Scegli esemplari dal 2020 in poi oppure ascolta attentamente a freddo eventuali ticchettii in testata (bilancieri) sui 2016–2019; dimezzare i tagliandi a 15.000 km con olio MB 229.52/229.71 allunga enormemente la vita del motore.',
+    tuningPotential: '200d (150 CV) e 220d (194 CV) arrivano facilmente a 225–235 CV con Stage 1.',
+    engineCodes: [
+      { code: 'OM654.920 (2016–2019)', powerHp: '150 / 194 CV', years: '2016–2019', models: 'Mercedes Classe E W213, Classe C W205 restyling, Classe A 200d/220d', status: 'caution', note: 'Ottimi consumi ma verificare rumorosità bilancieri a rulli e richiamo sensori NOx.' },
+      { code: 'OM654M (2020–2026 · MHEV)', powerHp: '163 / 200 / 265 CV', years: '2020–2026', models: 'Mercedes Classe C W206, Classe E W214, GLC, CLE 220d/300d', status: 'recommended', note: 'Bilancieri aggiornati, mild-hybrid 48V integrato e cilindrata 1.993 cc: stradista eccezionale.' },
+    ],
+    hotspotNotes: { engine: 'Blocco alluminio + canne Nanoslide; controllare bilancieri su 2016–2019.', wheels: 'Freni comodi.', exhaust: 'DPF+SCR integrati vicini al motore (rigenera bene).', suspension: 'Comfort Mercedes.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'om654-60', kmThreshold: 60000, componentName: 'Olio cambio 9G-Tronic / 8G-DCT & Sensori NOx', severity: 'info', whatItIs: 'Tagliando trasmissione e diagnosi sensori scarico.', symptoms: 'Spia motore da sensore NOx.', estimatedCostEur: '350 – 550 €', preventionAndMods: 'Additivo anti-cristallizzante AdBlue.' },
+      { id: 'om654-100', kmThreshold: 100000, componentName: 'Ispezione bilancieri a rulli (solo 2016–2019)', severity: 'warning', whatItIs: 'Cuscinetti ad aghi sui bilancieri di distribuzione.', symptoms: 'Ticchettio metallico ritmico dalla testata.', estimatedCostEur: '900 – 1.600 €', preventionAndMods: 'Cambi olio max ogni 15.000 km con MB 229.52/229.71.' },
+      { id: 'om654-150', kmThreshold: 150000, componentName: 'Pompa acqua & Cinghia servizi', severity: 'info', whatItIs: 'Normale usura cuscinetti.', symptoms: 'Rumore pulegge.', estimatedCostEur: '380 – 580 €', preventionAndMods: 'Controllo a ogni tagliando.' },
+      { id: 'om654-200', kmThreshold: 200000, componentName: 'Lavaggio DPF & Iniettori Piezo', severity: 'info', whatItIs: 'Accumulo ceneri alte percorrenze.', symptoms: 'Rigenerazioni frequenti.', estimatedCostEur: '500 – 1.100 €', preventionAndMods: 'Gasolio pulito.' },
+    ],
+  },
+  {
+    id: 'psa-16-thp-prince',
+    code: '1.6 THP / Prince (EP6DT / N14 / N18 · 150–208 CV)',
+    familyName: 'PSA / BMW Joint-Venture Prince 1.6 Turbo',
+    group: 'STELLANTIS',
+    fuelType: 'Benzina',
+    verdictTier: 'hall_of_shame',
+    reliabilityScore: 35,
+    symbolicVehicleTitle: 'Peugeot 207',
+    symbolicVehicleFallbackTitle: 'Citroën DS3',
+    tagline: 'Nato tra Parigi e Monaco: erogazione da hot-hatch, ma catena, pompa alta pressione e consumo olio fanno paura.',
+    ironicSummary:
+      'Montato su MINI Cooper S R56 (N14), Peugeot 207/308 GTI, RCZ e Citroën DS3 THP. Le prime versioni 2006–2011 sono celebri nelle officine per il "death rattle" della catena distribuzione, la pompa benzina alta pressione HPFP, i depositi carboniosi sulle valvole e il consumo d’olio.',
+    forumConsensus:
+      'Evita i codici N14 / EP6DT 150–175 CV pre-2011 a meno di fatture recenti su catena aggiornata, pompa HPFP e guidavalvole; le ultime evoluzioni Euro 6 (EP6FDTX 208/270 CV dal 2014 in poi) sono sensibilmente più affidabili.',
+    tuningPotential: 'Solo su EP6FDTX/N18 sani e dopo catena + pulizia valvole (walnut blasting).',
+    engineCodes: [
+      { code: 'EP6DT / N14B16 (2006–2011)', powerHp: '150 / 175 CV', years: '2006–2011', models: 'MINI Cooper S R56, Peugeot 207 RC/GT, 308 THP, Citroën DS3 THP', status: 'avoid', note: 'Tendicatena fragile, pompa alta pressione HPFP, consumo olio e incrostazioni valvole.' },
+      { code: 'EP6CDT / N18B16 (2011–2014)', powerHp: '156 / 184 CV', years: '2011–2014', models: 'MINI R56 LCI, Peugeot RCZ, 308, Citroën DS3/DS4', status: 'caution', note: 'Migliorato rispetto all’N14 ma resta delicato su pompa HPFP, bobine e tenute olio.' },
+      { code: 'EP6FDT / EP6FDTX (2014+)', powerHp: '165 / 208 / 270 CV', years: '2014–2021', models: 'Peugeot 208 GTi by PS, 308 GTi, 3008/508 1.6 PureTech 180/225', status: 'recommended', note: 'Ultima evoluzione rivista in profondità: affidabilità finalmente buona.' },
+    ],
+    hotspotNotes: { engine: 'Tendicatena idraulico + pompa benzina HPFP + depositi valvole GDI.', wheels: 'Telaio molto agile su MINI/208.', exhaust: 'Fumo azzurro se gommini valvole secchi.', suspension: 'Rigida e divertente.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'thp-60', kmThreshold: 60000, componentName: 'Tendicatena & Kit Catena Distribuzione ("Death Rattle")', severity: 'critical', whatItIs: 'Tenditore idraulico e pattini plastica che cedono precocemente.', symptoms: 'Forte rumore da diesel a freddo per 10–30 secondi.', estimatedCostEur: '650 – 1.050 €', preventionAndMods: 'Kit catena aggiornato e cambi olio ogni 8–10k km.' },
+      { id: 'thp-80', kmThreshold: 80000, componentName: 'Pompa benzina Alta Pressione (HPFP) & Bobine', severity: 'critical', whatItIs: 'Pompa meccanica ad alta pressione soggetta a cedimento interno.', symptoms: 'Avviamento lungo a freddo, tagli di potenza, errore P0087.', estimatedCostEur: '550 – 900 €', preventionAndMods: 'Usare benzina pulita e verificare pressione rail in diagnosi.' },
+      { id: 'thp-100', kmThreshold: 100000, componentName: 'Decarbonizzazione valvole (Walnut Blasting) & Gommini valvole', severity: 'warning', whatItIs: 'Accumulo carbonioso e consumo olio dai guidavalvole.', symptoms: 'Consumo olio elevato e minimo irregolare.', estimatedCostEur: '450 – 950 €', preventionAndMods: 'Pulizia valvole ogni 80–100k km.' },
+      { id: 'thp-150', kmThreshold: 150000, componentName: 'Coperchio punterie PCV & Termostato', severity: 'warning', whatItIs: 'Membrana vapori olio integrata nel coperchio.', symptoms: 'Fischio e trasudamenti olio.', estimatedCostEur: '300 – 480 €', preventionAndMods: 'Preferire codici EP6FDT post-2014.' },
+    ],
+  },
+  {
+    id: 'ford-15-ecoboost',
+    code: '1.5 EcoBoost (M8DA 4L / YZJA 3L Dragon · 150–200 CV)',
+    familyName: 'Ford 1.5 Turbo Sigma 4L & Dragon 3L',
+    group: 'US',
+    fuelType: 'Benzina',
+    verdictTier: 'solid',
+    reliabilityScore: 82,
+    symbolicVehicleTitle: 'Ford Focus',
+    symbolicVehicleFallbackTitle: 'Ford Kuga',
+    tagline: 'Sul 3 cilindri Dragon di Fiesta ST e Puma ST arriva la catena vera e un carattere da rally.',
+    ironicSummary:
+      'Attenzione alla differenza tra il vecchio 4 cilindri 1.5 EcoBoost (2014–2019, con rari casi di trafilamento liquido refrigerante tra i cilindri) e il moderno 3 cilindri 1.5 Dragon (2018+) a catena e doppia iniezione montato su Focus, Kuga, Fiesta ST e Puma ST.',
+    forumConsensus:
+      'Il 3 cilindri 1.5 Dragon (YZJA/Y2DA) di Fiesta ST e Puma ST ha distribuzione a catena e doppia iniezione MPI+GDI (valvole pulite); sui 4 cilindri 2015–2018 verifica sempre l’assenza di cali del liquido refrigerante.',
+    tuningPotential: 'Fiesta ST / Puma ST 200 CV → 235–245 CV con Stage 1 + intercooler.',
+    engineCodes: [
+      { code: 'M8DA / M9DA (4 Cilindri)', powerHp: '150 / 182 CV', years: '2014–2019', models: 'Ford Focus Mk3.5, Kuga Mk2, Mondeo', status: 'caution', note: 'Distribuzione a cinghia a secco; monitorare tenuta liquido refrigerante (block intrusion su lotti pre-2019).' },
+      { code: 'YZJA / Y2DA (3L Dragon · Catena)', powerHp: '150 / 182 / 200 CV', years: '2018–2025', models: 'Ford Fiesta ST Mk8, Puma ST, Focus Mk4, Kuga', status: 'recommended', note: 'Catena di distribuzione + doppia iniezione MPI/GDI: reattivo e affidabile!' },
+    ],
+    hotspotNotes: { engine: 'Dragon 3L a catena con disattivazione cilindro; 4L cinghia a secco.', wheels: 'Autobloccante Quaife su Fiesta/Puma ST.', exhaust: 'Valvola attiva scoppiettante su ST.', suspension: 'Telaio riferimento categoria.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'eb15-60', kmThreshold: 60000, componentName: 'Candele & Olio 5W-20 / 0W-20 specifica Ford', severity: 'info', whatItIs: 'Accensione ad alta pressione turbo.', symptoms: 'Esitazioni sotto carico.', estimatedCostEur: '160 – 250 €', preventionAndMods: 'Cambi olio ogni 10–12k km sulle ST.' },
+      { id: 'eb15-100', kmThreshold: 100000, componentName: 'Controllo circuito refrigerante & Pompa acqua', severity: 'warning', whatItIs: 'Verifica tenuta vaschetta e guarnizioni su 4L.', symptoms: 'Livello liquido in calo.', estimatedCostEur: '250 – 480 €', preventionAndMods: 'Verificare storico richiami software/raffreddamento.' },
+      { id: 'eb15-140', kmThreshold: 140000, componentName: 'Cinghia distribuzione (solo 4L) / Verifica cinghietta pompa olio (3L)', severity: 'warning', whatItIs: 'Il 3L Dragon ha catena sopra, ma piccola cinghia immersa solo per la pompa olio.', symptoms: 'Spia pressione olio se trascurata.', estimatedCostEur: '520 – 850 €', preventionAndMods: 'Rispettare tassativamente la specifica olio Ford WSS.' },
+      { id: 'eb15-180', kmThreshold: 180000, componentName: 'Frizione & Supporto cambio', severity: 'info', whatItIs: 'Usura normale.', symptoms: 'Gioco leveraggi.', estimatedCostEur: '550 – 850 €', preventionAndMods: 'Supporto inferiore rinforzato sulle ST.' },
+    ],
+  },
+  {
+    id: 'hyundai-kia-16-crdi',
+    code: '1.6 CRDi U2 / Smartstream (D4FB / D4FE · 115–136 CV)',
+    familyName: 'Hyundai / Kia 1.6 Diesel Common Rail',
+    group: 'JP',
+    fuelType: 'Diesel',
+    verdictTier: 'hall_of_fame',
+    reliabilityScore: 88,
+    symbolicVehicleTitle: 'Hyundai i30',
+    symbolicVehicleFallbackTitle: 'Kia Ceed',
+    tagline: 'Il diesel silenzioso sottovalutato: catena robusta sul D4FB e 300.000 km senza drammi su i30, Tucson e Sportage.',
+    ironicSummary:
+      'Mentre tutti litigano su tedesche e francesi, il 1.6 CRDi coreano U2 (D4FB) a catena di distribuzione macina centinaia di migliaia di chilometri senza quasi mai finire sul carro attrezzi. Dal 2019 la serie Smartstream D4FE è passata al blocco in alluminio + Mild Hybrid 48V.',
+    forumConsensus:
+      'Il D4FB a catena è un mulo da oltre 300.000 km con costi di manutenzione bassi; sui modelli con cambio doppia frizione 7DCT a secco evita di sfrizionare in salita o in coda e rispetta i tagliandi olio ogni 15.000 km.',
+    tuningPotential: 'Stage 1 porta 115/136 CV a ~155–160 CV elastici.',
+    engineCodes: [
+      { code: 'D4FB (U2 · Catena)', powerHp: '110 / 128 / 136 CV', years: '2009–2019', models: 'Hyundai i30, i40, Tucson, Kona, Kia Ceed, Sportage, Soul', status: 'recommended', note: 'Distribuzione a catena durevole, iniezione Bosch solida e pochissimi guasti cronici.' },
+      { code: 'D4FE (Smartstream 48V)', powerHp: '115 / 136 CV', years: '2019–2025', models: 'Hyundai Tucson NX4, i30, Kia Sportage, Ceed, XCeed', status: 'recommended', note: 'Tutto alluminio con cinghia distribuzione esterna e 48V MHEV: molto silenzioso ed economo.' },
+    ],
+    hotspotNotes: { engine: 'Catena affidabile su D4FB; cinghia a secco su D4FE.', wheels: 'Freni longevi.', exhaust: 'DPF + AdBlue su Euro 6d.', suspension: 'Ottimo comfort stradale.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'crdi-60', kmThreshold: 60000, componentName: 'Filtro gasolio & Controllo frizioni 7DCT (se automatico)', severity: 'info', whatItIs: 'Il doppia frizione a secco 7DCT soffre il traffico pesante.', symptoms: 'Saltellamento in prima marcia a caldo.', estimatedCostEur: '120 € filtro / 1.100 € kit frizioni 7DCT', preventionAndMods: 'Preferire il cambio manuale se fai molta città.' },
+      { id: 'crdi-120', kmThreshold: 120000, componentName: 'Valvola EGR & Cinghia distribuzione (solo D4FE)', severity: 'warning', whatItIs: 'Pulizia condotti EGR e manutenzione cinghia sui Smartstream.', symptoms: 'Leggero calo ripresa.', estimatedCostEur: '320 – 650 €', preventionAndMods: 'Olio 5W-30 / 0W-30 ACEA C2/C3.' },
+      { id: 'crdi-160', kmThreshold: 160000, componentName: 'Candelette & Sensore pressione DPF', severity: 'info', whatItIs: 'Usura normale diesel.', symptoms: 'Avviamento meno pronto d’inverno.', estimatedCostEur: '180 – 320 €', preventionAndMods: 'Gasolio di qualità.' },
+      { id: 'crdi-220', kmThreshold: 220000, componentName: 'Controllo catena (D4FB) & Volano/Frizione', severity: 'info', whatItIs: 'Verifica gioco catena ad alte percorrenze.', symptoms: 'Leggero rumore a freddo.', estimatedCostEur: '650 – 1.050 €', preventionAndMods: 'Cambi olio puntuali ogni 15k km.' },
+    ],
+  },
+  {
+    id: 'hyundai-kia-10-tgdi',
+    code: '1.0 T-GDi (G3LC / G3LE · 100 / 120 CV)',
+    familyName: 'Hyundai / Kia Kappa / Smartstream 1.0 Turbo',
+    group: 'JP',
+    fuelType: 'Benzina',
+    verdictTier: 'solid',
+    reliabilityScore: 86,
+    symbolicVehicleTitle: 'Hyundai i20',
+    symbolicVehicleFallbackTitle: 'Hyundai Kona',
+    tagline: 'Tre cilindri turbo a catena senza cinghia a bagno d’olio: un’alternativa sanissima per utilitarie e B-SUV.',
+    ironicSummary:
+      'Su Hyundai i20, Bayon, Kona e Kia Rio, Stonic e Ceed offre brillantezza ai medi regimi e distribuzione a catena metallica. Zero ansie da gomma sciolta nell’olio e costi tagliandi contenuti.',
+    forumConsensus:
+      'Motore onesto e longevo se tagliandato ogni 15.000 km con olio API SP / ILSAC GF-6 (anti-LSPI); verifica solo lo stato delle candele ogni 45–60.000 km per prevenire strappi in ripresa.',
+    tuningPotential: 'Stage 1 porta 100/120 CV a ~135 CV.',
+    engineCodes: [
+      { code: 'G3LC (Kappa)', powerHp: '100 / 120 CV', years: '2015–2020', models: 'Hyundai i20, i30, Kona, Kia Rio, Stonic, Ceed', status: 'recommended', note: 'Catena distribuzione robusta, affidabilità nettamente superiore ai rivali wet-belt.' },
+      { code: 'G3LE (Smartstream CVVD / 48V)', powerHp: '100 / 120 CV', years: '2020–2026', models: 'Hyundai i20, Bayon, i30, Kia Stonic, XCeed', status: 'recommended', note: 'Alzata valvole continua CVVD e versione 48V: consumi bassi e meccanica pulita.' },
+    ],
+    hotspotNotes: { engine: 'Catena distribuzione metallica.', wheels: 'Economici.', exhaust: 'GPF affidabile.', suspension: 'Comfort equilibrato.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'tgdi-60', kmThreshold: 60000, componentName: 'Candele Iridium & Bobine', severity: 'info', whatItIs: 'Sui piccoli 3 cilindri GDI le candele lavorano ad alte pressioni.', symptoms: 'Strappi in ripresa in 3ª/4ª.', estimatedCostEur: '130 – 220 €', preventionAndMods: 'Cambiare candele ogni 45–60k km.' },
+      { id: 'tgdi-100', kmThreshold: 100000, componentName: 'Cinghia servizi (BSG 48V se MHEV) & Pompa acqua', severity: 'info', whatItIs: 'Manutenzione accessori.', symptoms: 'Cigolio a freddo.', estimatedCostEur: '160 – 280 €', preventionAndMods: 'Controllo tensione cinghia.' },
+      { id: 'tgdi-140', kmThreshold: 140000, componentName: 'Pulizia valvole aspirazione GDI', severity: 'info', whatItIs: 'Depositi normali iniezione diretta.', symptoms: 'Minimo leggermente ruvido.', estimatedCostEur: '250 – 400 €', preventionAndMods: 'Olio anti-LSPI API SP ogni 12–15k km.' },
+      { id: 'tgdi-180', kmThreshold: 180000, componentName: 'Frizione & Attuatore Wastegate', severity: 'info', whatItIs: 'Normale usura.', symptoms: 'Pedale alto.', estimatedCostEur: '450 – 750 €', preventionAndMods: 'Ottima tenuta nel tempo.' },
+    ],
+  },
+  {
+    id: 'toyota-15-hybrid-m15a',
+    code: '1.5 Full Hybrid (M15A-FXE · 116 / 130 CV)',
+    familyName: 'Toyota Dynamic Force 3-Cilindri Full Hybrid',
+    group: 'JP',
+    fuelType: 'Ibrido',
+    verdictTier: 'hall_of_fame',
+    reliabilityScore: 96,
+    symbolicVehicleTitle: 'Toyota Yaris',
+    symbolicVehicleFallbackTitle: 'Toyota Yaris Cross',
+    tagline: '28–30 km/l reali in città, zero frizione, zero alternatore, catena eterna: la regina d’Italia.',
+    ironicSummary:
+      'Il powertrain della Yaris quarta generazione, Yaris Cross e Lexus LBX: efficienza termica record oltre il 40%, cambio epicicloidale e-CVT privo di frizioni soggette a usura e batteria litio leggera. In città è quasi impossibile fare meglio.',
+    forumConsensus:
+      'Esegui i tagliandi annuali/15.000 km con olio 0W-16/0W-20 per estendere la garanzia Toyota Relax fino a 15 anni, mantieni pulita la presa d’aria batteria sotto il sedile posteriore e verifica la batteria ausiliaria 12V se usi poco l’auto.',
+    tuningPotential: 'Auto da massima efficienza: solo gomme a bassa resistenza o UHP leggere.',
+    engineCodes: [
+      { code: 'M15A-FXE (Hybrid 116)', powerHp: '116 CV (sys)', years: '2020–2026', models: 'Toyota Yaris XP210, Yaris Cross, Mazda 2 Hybrid', status: 'recommended', note: '3 cilindri Atkinson aspirato a catena + e-CVT + batteria litio: quasi indistruttibile.' },
+      { code: 'M15A-FXE (Hybrid 130)', powerHp: '130 CV (sys)', years: '2024–2026', models: 'Toyota Yaris 130, Yaris Cross 130, Lexus LBX', status: 'recommended', note: 'Motore elettrico MG2 potenziato: sorpassi molto più pronti mantenendo i 25+ km/l.' },
+    ],
+    hotspotNotes: { engine: 'Atkinson aspirato a catena + e-CVT senza frizione.', wheels: 'Pastiglie freno oltre 100k km grazie alla rigenerazione.', exhaust: 'Zero blocchi ZTL.', suspension: 'Molto agile su piattaforma TNGA-B.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'm15a-45', kmThreshold: 45000, componentName: 'Pulizia filtro aria raffreddamento batteria HV & Check 12V', severity: 'info', whatItIs: 'Griglia sotto il divano posteriore che raffredda il pacco litio.', symptoms: 'Ventola posteriore più rumorosa o batteria 12V debole dopo lunghe soste.', estimatedCostEur: '30 – 150 €', preventionAndMods: 'Pulire il filtrino a ogni tagliando; mantenitore 12V se ferma 3+ settimane.' },
+      { id: 'm15a-90', kmThreshold: 90000, componentName: 'Candele Iridium & Controllo dischi freno posteriori', severity: 'info', whatItIs: 'Dischi poco usati dalla frenata rigenerativa.', symptoms: 'Leggera ossidazione superficiale dischi.', estimatedCostEur: '160 – 260 €', preventionAndMods: 'Una frenata decisa ogni tanto tiene puliti i dischi.' },
+      { id: 'm15a-150', kmThreshold: 150000, componentName: 'Liquido refrigerante SLLC (motore + inverter) & Fluido e-CVT', severity: 'info', whatItIs: 'Rinnovo liquidi per longevità estrema.', symptoms: 'Nessuno.', estimatedCostEur: '240 – 380 €', preventionAndMods: 'Solo fluido Toyota ATF WS originale nell’e-CVT.' },
+      { id: 'm15a-240', kmThreshold: 240000, componentName: 'Hybrid Health Check pacco Litio', severity: 'info', whatItIs: 'Verifica bilanciamento celle.', symptoms: 'Raro calo autonomia EV.', estimatedCostEur: 'Test in tagliando', preventionAndMods: 'Mantenere copertura garanzia Toyota Relax.' },
+    ],
+  },
+  {
+    id: 'alfa-busso-v6',
+    code: 'V6 “Busso” 2.5 / 3.0 / 3.2 24V (AR32401 / 932A · GTA)',
+    familyName: 'Alfa Romeo Arese 60° V6 Aspirato',
+    group: 'STELLANTIS',
+    fuelType: 'Benzina',
+    verdictTier: 'hall_of_fame',
+    reliabilityScore: 90,
+    symbolicVehicleTitle: 'Alfa Romeo 156',
+    symbolicVehicleFallbackTitle: 'Alfa Romeo 147',
+    tagline: 'Il violino di Arese: sei tromboncini cromati a vista e una colonna sonora da patrimonio UNESCO.',
+    ironicSummary:
+      'Progettato da Giuseppe Busso, è uno dei 6 cilindri aspirati più belli mai costruiti sia da vedere che da ascoltare. Basamento e testate sono molto robusti: le uniche regole sacre sono la distribuzione ogni 4–5 anni (con pompa acqua a girante metallica) e il differenziale Q2/Quaife sulle GTA a trazione anteriore.',
+    forumConsensus:
+      'Sostituisci la distribuzione rigorosamente ogni 4–5 anni / 60–80.000 km con pompa acqua a girante in metallo e monta il differenziale autobloccante Q2 o Quaife su 147/156 GTA e GT 3.2 per evitare la rottura del differenziale aperto originale.',
+    tuningPotential: 'Collettori CF2 + scarico inox + aspirazione + mappa = +20 CV e sound da pista.',
+    engineCodes: [
+      { code: 'AR32401 (2.5 V6 24V)', powerHp: '190 / 192 CV', years: '1997–2005', models: 'Alfa Romeo 156 2.5 V6, 166 2.5 V6', status: 'recommended', note: 'Gira altissimo e fluidissimo: la porta d’ingresso più accessibile al mito Busso.' },
+      { code: '932A.000 / 936A.000 (3.2 V6 GTA)', powerHp: '240 / 250 CV', years: '2002–2010', models: 'Alfa Romeo 147 GTA, 156 GTA, GT 3.2 V6, GTV / Spider 3.2, 166 3.2', status: 'recommended', note: 'Icona collezionistica assoluta: installare differenziale Q2/Quaife preventivo!' },
+    ],
+    hotspotNotes: { engine: 'Tromboncini cromati + distribuzione precisa con dime camme.', wheels: 'Brembo 330 mm consigliati sulle prime GTA 305 mm.', exhaust: 'Sound V6 ineguagliabile.', suspension: 'Quadrilatero alto Alfa.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'busso-60', kmThreshold: 60000, componentName: 'Kit Distribuzione + Pompa acqua girante metallo (ogni 4–5 anni)', severity: 'critical', whatItIs: 'Cinghia lunga su 4 alberi a camme, richiede dime di messa in fase dedicate.', symptoms: 'Nessun preavviso; se cede piega 24 valvole.', estimatedCostEur: '850 – 1.350 €', preventionAndMods: 'Usare sempre pompa acqua con girante in metallo (mai plastica).' },
+      { id: 'busso-90', kmThreshold: 90000, componentName: 'Upgrade Differenziale Q2 / Quaife (su 147/156/GT 3.2)', severity: 'critical', whatItIs: 'Il differenziale aperto di serie sui 3.2 può rompere i satelliti sfondando la campana cambio.', symptoms: 'Colpo improvviso in accelerazione su fondo sconnesso.', estimatedCostEur: '900 – 1.400 €', preventionAndMods: 'Modifica preventiva fortemente consigliata su tutte le 3.2 TA.' },
+      { id: 'busso-120', kmThreshold: 120000, componentName: 'Candele Platinum + Guarnizioni coperchi punterie', severity: 'info', whatItIs: 'Per la bancata posteriore occorre smontare il plenum cromato.', symptoms: 'Trasudamento olio nei pozzetti candele.', estimatedCostEur: '350 – 550 €', preventionAndMods: 'Farle in concomitanza con la distribuzione.' },
+      { id: 'busso-180', kmThreshold: 180000, componentName: 'Termostato & Radiatore', severity: 'info', whatItIs: 'Raffreddamento V6 nello stretto vano anteriore.', symptoms: 'Acqua lenta a scaldarsi.', estimatedCostEur: '250 – 450 €', preventionAndMods: 'Olio 10W-60 Racing su 3.2 GTA.' },
+    ],
+  },
+  {
+    id: 'opel-14-turbo-a14net',
+    code: '1.4 Turbo Ecotec (A14NET / B14NET · Benzina & GPL-Tech)',
+    familyName: 'Opel / GM Family 0 1.4 Turbo 16V',
+    group: 'STELLANTIS',
+    fuelType: 'GPL/Metano',
+    verdictTier: 'solid',
+    reliabilityScore: 79,
+    symbolicVehicleTitle: 'Opel Astra',
+    symbolicVehicleFallbackTitle: 'Opel Corsa',
+    tagline: 'Catena, ghisa e GPL-Tech di fabbrica su Corsa, Astra e Mokka: solido se curi il circuito acqua in plastica.',
+    ironicSummary:
+      'Uno dei motori benzina/GPL turbo più diffusi sulle strade italiane prima dell’era Stellantis. Il blocco in ghisa e la catena reggono molto bene il GPL-Tech; i guasti più ricorrenti sono quasi tutti esterni (vaschetta/raccordi acqua in plastica, membrana PCV nel coperchio valvole e bobina unica).',
+    forumConsensus:
+      'Controlla periodicamente la tenuta del raccordo acqua in plastica lato cambio (esiste il ricambio definitivo in alluminio), la membrana PCV sul coperchio punterie e sulle versioni GPL sostituisci i filtri gas ogni 20–30.000 km.',
+    tuningPotential: 'Versione 120 CV è depotenziata elettronicamente rispetto alla 140 CV (Stage 1 → ~160 CV).',
+    engineCodes: [
+      { code: 'A14NEL / A14NET', powerHp: '120 / 140 CV', years: '2009–2015', models: 'Opel Astra J, Corsa D, Meriva B, Mokka, Zafira Tourer, Insignia', status: 'recommended', note: 'Blocco in ghisa robusto anche a GPL-Tech; monitorare raccordi acqua in plastica e cambio M32.' },
+      { code: 'B14NET / D14NET (Euro 6)', powerHp: '140 CV', years: '2015–2019', models: 'Opel Mokka X, Corsa E, Adam S, Zafira', status: 'recommended', note: 'Versione Euro 6 matura e con cambio M32 aggiornato (cuscinetti maggiorati).' },
+    ],
+    hotspotNotes: { engine: 'Blocco in ghisa a catena; raccordi acqua in plastica e membrana PCV.', wheels: 'Freni nella media.', exhaust: 'Micro-crepa chiocciola turbina innocua se non sfiata.', suspension: 'Comfort solido.' },
+    euRecalls: [],
+    milestones: [
+      { id: 'a14-60', kmThreshold: 60000, componentName: 'Raccordo uscita acqua in plastica & Pompa acqua', severity: 'warning', whatItIs: 'Raccordo lato cambio soggetto a crepe termiche.', symptoms: 'Perdita antigelo e odore dolce.', estimatedCostEur: '120 – 260 €', preventionAndMods: 'Installare raccordo aftermarket in alluminio.' },
+      { id: 'a14-90', kmThreshold: 90000, componentName: 'Coperchio punterie (Valvola PCV) & Barra bobine', severity: 'warning', whatItIs: 'Membrana vapori integrata nel coperchio + bobina monoblocco.', symptoms: 'Fischio acuto al minimo, minimo irregolare, errore P0171.', estimatedCostEur: '240 – 420 €', preventionAndMods: 'Verificare anche la valvolina di non ritorno nel collettore aspirazione.' },
+      { id: 'a14-120', kmThreshold: 120000, componentName: 'Iniettori GPL Landi (su GPL-Tech) & Cuscinetti cambio M32', severity: 'warning', whatItIs: 'Usura iniettori gas e cuscinetti 5ª/6ª sui primi M32 pre-2013.', symptoms: 'Rumore di rotolamento in 5ª/6ª o strappi a GPL.', estimatedCostEur: '320 € iniettori / 750 € revisione M32', preventionAndMods: 'Cambiare olio cambio M32 con 2,4 L di olio di qualità.' },
+      { id: 'a14-180', kmThreshold: 180000, componentName: 'Catena distribuzione & Collettore turbina', severity: 'info', whatItIs: 'Controllo allungamento catena e tenuta turbo.', symptoms: 'Sferragliamento a freddo.', estimatedCostEur: '650 – 950 €', preventionAndMods: 'Olio 5W-30 / 5W-40 Dexos2 ogni 12–15k km.' },
     ],
   },
 ];

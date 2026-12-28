@@ -1,12 +1,29 @@
-import type { FuelType } from '../core/types';
+import type { EngineWiki, FuelType, VehicleModel } from '../core/types';
 
 export type PowertrainLayout = 'benzina' | 'diesel' | 'ibrido' | 'elettrico';
+export type DiagnosticPowertrainClass =
+  | 'diesel_turbo'
+  | 'benzina_turbo'
+  | 'benzina_aspirato'
+  | 'ibrido_elettrico';
 
 export function getPowertrainLayoutFromFuel(fuel: FuelType): PowertrainLayout {
   if (fuel === 'Diesel') return 'diesel';
   if (fuel === 'Ibrido') return 'ibrido';
   if (fuel === 'Elettrico') return 'elettrico';
   return 'benzina';
+}
+
+export function detectDiagnosticPowertrainClass(
+  vehicle: VehicleModel,
+  engine?: EngineWiki,
+): DiagnosticPowertrainClass {
+  if (vehicle.aspiration === 'ev' || vehicle.engineLayout === 'EV') return 'ibrido_elettrico';
+  const fuel = engine?.fuelType ?? 'Benzina';
+  if (fuel === 'Elettrico' || fuel === 'Ibrido') return 'ibrido_elettrico';
+  if (fuel === 'Diesel') return 'diesel_turbo';
+  if (vehicle.aspiration === 'aspirato') return 'benzina_aspirato';
+  return 'benzina_turbo';
 }
 
 export type EnginePartId =
@@ -48,19 +65,21 @@ export interface SimulatorScenario {
   powertrain: PowertrainLayout;
   baseHp: number;
   baseNm: number;
+  dtcCode?: string;
   customerComplaint: string;
   hint: string;
   initialFaults: Partial<Record<EnginePartId, boolean>>;
+  isWikiDedicated?: boolean;
 }
 
 export const ENGINE_PARTS_SPECS: Record<EnginePartId, EnginePartSpec> = {
   block: {
     id: 'block',
-    name: 'Monoblocco & Testata 4 Cilindri',
+    name: 'Monoblocco & Testata',
     shortLabel: 'Monoblocco',
     system: 'Meccanica Base',
     description:
-      'Basamento in ghisa/alluminio con 4 cilindri, albero motore, coppa olio e coperchio punterie.',
+      'Basamento motore con cilindri, albero motore, coppa olio e testata valvole.',
     healthyVoltage: '14.2 V (massa motore OK)',
     healthyOhms: '0.2 Ω (continuità massa)',
     faultDtc: 'P0300',
@@ -165,7 +184,7 @@ export const ENGINE_PARTS_SPECS: Record<EnginePartId, EnginePartSpec> = {
     shortLabel: 'Bobine / Iniettori',
     system: 'Accensione & Carburante',
     description:
-      '4 bobine individuali ad alta tensione (o iniettori ad alta pressione sui diesel) sopra i rispettivi cilindri.',
+      'Bobine individuali ad alta tensione (o iniettori ad alta pressione sui diesel) dedicate a ciascun cilindro.',
     healthyVoltage: '12.0 V + impulso ECU 5 V',
     healthyOhms: '1.2 Ω (primario bobina)',
     faultDtc: 'P0302',
@@ -234,11 +253,11 @@ export function getPartSpecsForPowertrain(
       ...ENGINE_PARTS_SPECS,
       block: {
         ...ENGINE_PARTS_SPECS.block,
-        name: 'Drive Unit / Motore Elettrico Sincrono (PMSM)',
-        shortLabel: 'Motore EV',
+        name: 'Unità Propulsiva Elettrica PMSM',
+        shortLabel: 'Motore PMSM',
         system: 'Trazione Elettrica',
         description:
-          'Motore sincrono a magneti permanenti raffreddato a glicole: eroga coppia istantanea fino a 14.000 giri.',
+          'Motore sincrono a magneti permanenti (0 cilindri) raffreddato a glicole: eroga coppia istantanea fino a 14.000 giri.',
         healthyVoltage: '398 V AC trifase',
         healthyOhms: '0.08 Ω (avvolgimenti statore)',
         faultDtc: 'P0A7A',
@@ -268,7 +287,7 @@ export function getPartSpecsForPowertrain(
       turbo: {
         ...ENGINE_PARTS_SPECS.turbo,
         name: 'Inverter SiC Alta Tensione (400/800V)',
-        shortLabel: 'Inverter SiC',
+        shortLabel: 'Inverter',
         system: 'Elettronica di Potenza',
         description: 'Converte la corrente continua della batteria HV in trifase per il motore elettrico.',
         healthyVoltage: '400 V DC Bus',
@@ -283,8 +302,8 @@ export function getPartSpecsForPowertrain(
       },
       intake_maf: {
         ...ENGINE_PARTS_SPECS.intake_maf,
-        name: 'On-Board Charger (OBC 11/22 kW)',
-        shortLabel: 'OBC Charger',
+        name: 'Caricatore di Bordo (OBC 11/22 kW)',
+        shortLabel: 'Caricatore OBC',
         system: 'Ricarica AC',
         description: 'Raddrizzatore integrato che gestisce la ricarica dalle colonnine in corrente alternata.',
         healthyVoltage: '230 V / 400 V AC in ingresso',
@@ -298,8 +317,8 @@ export function getPartSpecsForPowertrain(
       },
       intercooler: {
         ...ENGINE_PARTS_SPECS.intercooler,
-        name: 'Pompa di Calore & Scambiatore Batteria HV',
-        shortLabel: 'Pompa Calore',
+        name: 'Sistema Raffreddamento & Pompa di Calore HV',
+        shortLabel: 'Raffreddamento',
         system: 'Gestione Termica HV',
         description: 'Mantiene pacco batteria e inverter nella finestra ottimale 20–35°C.',
         upgradeName: 'Valvola Octovalve ad Alta Portata + Glicole Low-Conductivity',
@@ -309,8 +328,8 @@ export function getPartSpecsForPowertrain(
       },
       coils: {
         ...ENGINE_PARTS_SPECS.coils,
-        name: 'Cablaggio Busbar HV Arancione & Sezionatore',
-        shortLabel: 'Busbar HV',
+        name: 'Circuito Sicurezza HVIL Alta Tensione',
+        shortLabel: 'HVIL',
         system: 'Alta Tensione',
         description: 'Linee corazzate arancioni 400V con circuito di sicurezza Interlock Loop (HVIL).',
         healthyVoltage: '12.0 V loop HVIL chiuso',
@@ -324,22 +343,22 @@ export function getPartSpecsForPowertrain(
       },
       egr_downpipe: {
         ...ENGINE_PARTS_SPECS.egr_downpipe,
-        name: 'Convertitore DC-DC (400V → 12V)',
-        shortLabel: 'DC-DC Converter',
-        system: 'Alimentazione Bordo',
-        description: 'Sostituisce l’alternatore tradizionale ricaricando la batteria servizi 12V dalla batteria HV.',
-        healthyVoltage: '14.4 V DC uscita servizi',
+        name: 'Pacco Batterie HV & Convertitore DC-DC',
+        shortLabel: 'Pacco Batterie HV',
+        system: 'Accumulo & Conversione 400V→12V',
+        description: 'Pacco celle litio ad alta tensione con convertitore DC-DC per la ricarica della batteria servizi 12V.',
+        healthyVoltage: '398 V HV / 14.4 V DC servizi',
         faultDtc: 'P0A09',
-        faultTitle: 'Convertitore DC-DC in protezione — Batteria 12V non ricarica',
-        oemRepairAction: 'Sostituzione fusibile pirotecnico / DC-DC',
-        upgradeName: 'DC-DC Raffreddato ad Alta Efficienza',
+        faultTitle: 'Convertitore DC-DC / Modulo HV in protezione termica',
+        oemRepairAction: 'Verifica moduli HV & sostituzione fusibile DC-DC',
+        upgradeName: 'Gestione Termica Batterie Track Pre-Conditioning',
         hpDelta: 0,
         nmDelta: 0,
       },
       battery: {
         ...ENGINE_PARTS_SPECS.battery,
         name: 'Batteria Ausiliaria 12V & Centralina BMS',
-        shortLabel: 'Batteria 12V / BMS',
+        shortLabel: 'Batteria 12V',
         system: 'Logica & Risveglio Contattori',
         description: 'Senza 12V sana i contattori HV non chiudono e l’EV resta immobile anche con 100% di carica!',
       },
@@ -395,70 +414,559 @@ export function getPartSpecsForPowertrain(
   return ENGINE_PARTS_SPECS;
 }
 
+function buildDynamicBlockSpec(
+  vehicle: VehicleModel,
+  engine?: EngineWiki,
+): { name: string; description: string } {
+  if (vehicle.engineLayout === 'EV' || vehicle.aspiration === 'ev') {
+    return {
+      name: 'Unità Propulsiva Elettrica PMSM',
+      description:
+        'Motore elettrico sincrono a magneti permanenti (0 cilindri) con statore raffreddato a glicole e coppia istantanea.',
+    };
+  }
+
+  const aspLabel =
+    vehicle.aspiration === 'biturbo'
+      ? 'Biturbo'
+      : vehicle.aspiration === 'turbo'
+        ? 'Turbo'
+        : vehicle.aspiration === 'volumetrico'
+          ? 'Volumetrico'
+          : 'Aspirato';
+
+  const layoutNames: Record<Exclude<VehicleModel['engineLayout'], 'EV'>, string> = {
+    L3: `Monoblocco & Testata 3 Cilindri in Linea (L3)`,
+    L4: `Monoblocco & Testata 4 Cilindri in Linea (L4)`,
+    L5: `Monoblocco & Testata 5 Cilindri in Linea (L5)`,
+    L6: `Monoblocco & Testata 6 Cilindri in Linea (L6)`,
+    V6: `Monoblocco & Testata V6 ${aspLabel}`,
+    V8: `Monoblocco & Testata V8 ${aspLabel}`,
+    V10: `Monoblocco & Testata V10 ${aspLabel}`,
+    V12: `Monoblocco & Testata V12 ${aspLabel}`,
+    W16: `Monoblocco & Testata W16 Quad-Turbo`,
+    Boxer4: `Monoblocco & Testata Boxer 4 Cilindri ${aspLabel}`,
+    Flat6: `Monoblocco & Testata Flat-6 ${aspLabel}`,
+  };
+
+  const name = layoutNames[vehicle.engineLayout];
+  const cylWord = `${vehicle.cylinders} cilindri`;
+  const fuelNote = engine?.fuelType ? ` (${engine.fuelType})` : '';
+  return {
+    name,
+    description: `Basamento reale a ${cylWord} (${vehicle.engineLayout} · ${aspLabel})${fuelNote} con albero motore, testata, coppa olio e distribuzione dedicata.`,
+  };
+}
+
+/**
+ * Genera gli 8 componenti del Simulator 100% coerenti con architettura, cilindri e aspirazione dell'auto:
+ * - Zero testi hardcoded "4 Cilindri"
+ * - Su aspirati (es. 1.0 FireFly Hybrid, MX-5 2.0 Skyactiv-G): niente Turbina né Intercooler (sostituiti da Corpo Farfallato / Radiatore o Sistema BSG & Batteria Litio 12V)
+ * - Su EV: solo componenti elettrici reali.
+ */
+export function getPartSpecsForVehicle(
+  vehicle?: VehicleModel,
+  engine?: EngineWiki,
+  fallbackLayout: PowertrainLayout = 'benzina',
+): Record<EnginePartId, EnginePartSpec> {
+  const layout: PowertrainLayout =
+    vehicle?.aspiration === 'ev'
+      ? 'elettrico'
+      : engine
+        ? getPowertrainLayoutFromFuel(engine.fuelType)
+        : fallbackLayout;
+
+  const base = getPartSpecsForPowertrain(layout);
+  if (!vehicle) return base;
+
+  const dynBlock = buildDynamicBlockSpec(vehicle, engine);
+  const result: Record<EnginePartId, EnginePartSpec> = {
+    ...base,
+    block: {
+      ...base.block,
+      name: dynBlock.name,
+      description: dynBlock.description,
+    },
+  };
+
+  if (layout === 'elettrico') {
+    return result;
+  }
+
+  // Aggiorna descrizione Bobine / Iniettori con il numero reale di cilindri
+  if (layout === 'diesel') {
+    result.coils = {
+      ...result.coils,
+      description: `${vehicle.cylinders} iniettori ad alta pressione (1.600–2.500 bar) e candelette preriscaldo dedicati ai ${vehicle.cylinders} cilindri.`,
+    };
+  } else {
+    result.coils = {
+      ...result.coils,
+      description: `${vehicle.cylinders} bobine di accensione individuali ad alta tensione e candele dedicate ai ${vehicle.cylinders} cilindri.`,
+    };
+  }
+
+  // Motori ASPIRATI: rimuovi Turbina e Intercooler sostituendoli con componenti reali!
+  if (vehicle.aspiration === 'aspirato') {
+    if (layout === 'ibrido') {
+      // Mild / Full Hybrid aspirato (es. Fiat 500 / Panda 1.0 FireFly Hybrid, Toyota Corolla Hybrid)
+      result.turbo = {
+        ...result.turbo,
+        name: 'Sistema BSG 12V / Motogeneratore Ibrido',
+        shortLabel: 'Sistema BSG',
+        system: 'Assistenza Mild / Full Hybrid',
+        description:
+          'Motogeneratore elettrico a cinghia (BSG) o unità ibrida che recupera energia in frenata e assiste il motore aspirato in ripartenza.',
+        healthyVoltage: '12.6 – 14.4 V (BSG / inverter ibrido)',
+        healthyOhms: '0.3 Ω (avvolgimenti BSG)',
+        faultDtc: 'P0A94',
+        faultTitle: 'Sistema BSG / Assistenza ibrida disabilitata',
+        faultVoltage: '9.8 V (sotto soglia)',
+        faultOhms: '∞ Ω',
+        oemRepairAction: 'Ripristino cinghia BSG & calibrazione modulo ibrido',
+        upgradeName: 'Cinghia Rinforzata BSG + Calibrazione Recupero',
+        upgradeSummary: 'Migliora fluidità Start&Stop e prontezza di coppia ai bassi giri.',
+        hpDelta: 4,
+        nmDelta: 10,
+        boostDeltaBar: 0,
+        iatDeltaC: 0,
+      };
+      result.intercooler = {
+        ...result.intercooler,
+        name: 'Batteria Ausiliaria Litio 12V / Pacco HV',
+        shortLabel: 'Batteria Litio 12V',
+        system: 'Accumulo Ibrido',
+        description:
+          'Batteria dedicata al sistema ibrido (litio 12V sotto il sedile su FireFly Hybrid o pacco HV su Full Hybrid) per veleggiamento e recupero energia.',
+        healthyVoltage: '13.2 V (litio ausiliaria OK)',
+        healthyOhms: '0.02 Ω (resistenza interna)',
+        faultDtc: 'P0A80',
+        faultTitle: 'Celle batteria ausiliaria litio degradate / veleggiamento inattivo',
+        faultVoltage: '10.6 V',
+        faultOhms: '0.24 Ω',
+        oemRepairAction: 'Bilanciamento / sostituzione batteria litio ausiliaria',
+        upgradeName: 'Modulo Litio Ad Alta Capacità + Ventola Raffreddamento',
+        upgradeSummary: 'Mantiene il supporto elettrico costante anche nel traffico estivo.',
+        hpDelta: 2,
+        nmDelta: 5,
+        boostDeltaBar: 0,
+        iatDeltaC: -4,
+      };
+    } else {
+      // Aspirato puro (es. MX-5 2.0 Skyactiv-G, Golf V R32, Ferrari 458, Panda 1.2 GPL)
+      result.turbo = {
+        ...result.turbo,
+        name: 'Corpo Farfallato & Collettore Aspirazione',
+        shortLabel: 'Corpo Farfallato',
+        system: 'Aspirazione Atmosferica',
+        description:
+          'Valvola a farfalla motorizzata (drive-by-wire) e plenum aspirazione accordato per massimizzare il riempimento volumetrico senza sovralimentazione.',
+        healthyVoltage: '0.6 – 4.5 V (doppio potenziometro TPS)',
+        healthyOhms: '3.2 Ω (motorino farfalla)',
+        faultDtc: 'P0505 / P2111',
+        faultTitle: 'Corpo farfallato sporco / Minimo instabile',
+        faultVoltage: '0.15 V (bloccato)',
+        faultOhms: '48.0 Ω',
+        oemRepairAction: 'Pulizia corpo farfallato & adattamento minimo',
+        upgradeName: 'Corpo Farfallato Maggiorato + Plenum Aspirazione',
+        upgradeSummary: 'Risposta immediata al pedale gas e respiro migliore oltre i 5.500 giri.',
+        hpDelta: 10,
+        nmDelta: 12,
+        boostDeltaBar: 0,
+        iatDeltaC: -2,
+      };
+      result.intercooler = {
+        ...result.intercooler,
+        name: 'Radiatore Acqua & Termostato Motore',
+        shortLabel: 'Radiatore Acqua',
+        system: 'Raffreddamento Motore',
+        description:
+          'Scambiatore liquido refrigerante, valvola termostatica ed elettroventola per mantenere costante la temperatura di esercizio a 90°C.',
+        healthyVoltage: '5.0 V (sensore ECT liquido)',
+        healthyOhms: '2.2 kΩ (NTC a 20°C)',
+        faultDtc: 'P0128',
+        faultTitle: 'Termostato bloccato aperto / Temperatura acqua anomala',
+        faultVoltage: '4.8 V (motore freddo)',
+        faultOhms: '14.0 kΩ',
+        oemRepairAction: 'Sostituzione termostato & spurgo circuito liquido',
+        upgradeName: 'Radiatore Alluminio Maggiorato + Manicotti Silicone',
+        upgradeSummary: 'Temperature acqua granitiche anche in guida sportiva estiva.',
+        hpDelta: 0,
+        nmDelta: 0,
+        boostDeltaBar: 0,
+        iatDeltaC: -12,
+      };
+    }
+  } else if (vehicle.aspiration === 'volumetrico') {
+    result.turbo = {
+      ...result.turbo,
+      name: 'Compressore Volumetrico (Supercharger)',
+      shortLabel: 'Compressore Vol.',
+      system: 'Sovralimentazione Meccanica',
+      description:
+        'Compressore volumetrico azionato direttamente dall’albero motore tramite cinghia: pressione immediata fin dal minimo senza turbo-lag.',
+      upgradeName: 'Puleggia Compressore Ridotta + Cinghia Rinforzata',
+      upgradeSummary: 'Aumenta i giri rotori e regala spinta brutale ai bassi e medi regimi.',
+    };
+  }
+
+  return result;
+}
+
 export const SIMULATOR_SCENARIOS: SimulatorScenario[] = [
   {
     id: 'free-dyno',
-    badge: 'MODSNATION LAB',
-    title: 'Banco Prova & Auto Catalogo (Libero)',
-    vehicleName: 'VW Golf V GTI 2.0 TFSI',
+    badge: 'CARFIX DIAGNOSTIC LAB',
+    title: 'Sistema OK · Banco Prova Libero',
+    vehicleName: 'Veicolo Selezionato',
     powertrain: 'benzina',
     baseHp: 200,
     baseNm: 280,
     customerComplaint:
-      'Scegli qualsiasi auto dal menu qui sotto (Benzina, Diesel, Ibrida o Elettrica) per vedere il vano motore cambiare architettura reale, colore ed esploso!',
-    hint: 'Passa dalla Vista Electude dall’alto alla Vista 3D o accendi il Multimetro per vedere i puntali sul componente.',
+      'Nessun guasto attivo: seleziona una vettura dal VehiclePicker qui sopra e scegli una diagnosi oppure testa liberamente sensori, upgrade e curve Dyno.',
+    hint: 'Alterna Vista Vano Motore e Viewer 3D CAD, accelera sul banco prova o scollega un componente per generare un errore OBD-II.',
     initialFaults: {},
   },
-  {
-    id: 'electude-bkc-turbo',
-    badge: 'ELECTUDE WORK ORDER #01',
-    title: 'Golf V 1.9 TDI BKC — Recovery Diesel',
-    vehicleName: 'Volkswagen Golf V 1.9 TDI (BKC · Diesel)',
-    powertrain: 'diesel',
-    baseHp: 105,
-    baseNm: 250,
-    customerComplaint:
-      '"In autostrada in salita supero i 3.000 giri e l’auto taglia potenza di colpo finché non spengo e riaccendo il quadro."',
-    hint: 'Usa lo Scanner OBD-II e il Multimetro su Turbina e Aspirazione/MAF per scovare i due guasti e ripararli!',
-    initialFaults: { turbo: true, intake_maf: true },
-  },
-  {
-    id: 'electude-puretech-oil',
-    badge: 'ELECTUDE WORK ORDER #02',
-    title: 'Peugeot 208 1.2 PureTech — Spia Olio',
-    vehicleName: 'Peugeot 208 1.2 PureTech (EB2 · Benzina)',
-    powertrain: 'benzina',
-    baseHp: 101,
-    baseNm: 205,
-    customerComplaint:
-      '"Al minimo al semaforo si accende la spia rossa della pressione olio e il pedale freno è diventato duro."',
-    hint: 'Ispeziona la Distribuzione a bagno d’olio e controlla i valori del sensore fase con il Multimetro.',
-    initialFaults: { timing: true },
-  },
-  {
-    id: 'electude-gti-misfire',
-    badge: 'ELECTUDE WORK ORDER #03',
-    title: 'Golf GTI 2.0 TSI — Motore a 3 Cilindri',
-    vehicleName: 'Volkswagen Golf GTI 2.0 TFSI (BWA · Benzina)',
-    powertrain: 'benzina',
-    baseHp: 200,
-    baseNm: 280,
-    customerComplaint:
-      '"Il motore traballa forte al minimo e la spia gialla lampeggia appena sfioro l’acceleratore."',
-    hint: 'Leggi il codice P030x sullo Scanner OBD-II, poi misura la resistenza in Ohm sulle Bobine!',
-    initialFaults: { coils: true },
-  },
-  {
-    id: 'electude-ev-hv',
-    badge: 'ELECTUDE WORK ORDER #04',
-    title: 'Tesla Model 3 / VW ID.3 — Blocco HVIL EV',
-    vehicleName: 'Piattaforma Elettrica 400V (Drive Unit + Inverter SiC)',
-    powertrain: 'elettrico',
-    baseHp: 283,
-    baseNm: 420,
-    customerComplaint:
-      '"Dopo aver chiuso il cofano appare l’errore Alta Tensione (HVIL) e il cambio resta bloccato in P."',
-    hint: 'Controlla con il Multimetro il cablaggio arancione Busbar HV (pin 6) e ripristina l’interlock!',
-    initialFaults: { coils: true },
-  },
 ];
+
+/**
+ * Genera SOLO diagnosi 100% coerenti con l'auto, il motore e l'alimentazione selezionati.
+ * Se il motore ha un difetto noto nella Wiki (es. 1.2 PureTech, 1.9 TDI BXE, 2.0 TSI, BMW N47),
+ * lo propone come prima diagnosi dedicata subito dopo "Sistema OK · Banco Prova Libero".
+ */
+export function getScenariosForVehicle(
+  vehicle: VehicleModel,
+  engine?: EngineWiki,
+): SimulatorScenario[] {
+  const layout = getPowertrainLayoutFromFuel(engine?.fuelType ?? 'Benzina');
+  const diagClass = detectDiagnosticPowertrainClass(vehicle, engine);
+  const fullName = `${vehicle.brand} ${vehicle.model}`;
+  const engineCode = engine?.code ?? '';
+
+  const freeMode: SimulatorScenario = {
+    id: 'free-dyno',
+    badge: 'SISTEMA OK',
+    title: 'Sistema OK · Banco Prova Libero',
+    vehicleName: fullName,
+    powertrain: layout,
+    baseHp: vehicle.powerHp,
+    baseNm: vehicle.torqueNm,
+    customerComplaint: `Centralina pulita su ${fullName} (${engineCode || layout.toUpperCase()}): testa liberamente acceleratore, curva Dyno, Multimetro e upgrade o seleziona un guasto coerente dal menu Diagnosi qui sopra.`,
+    hint: 'Alterna Vista Vano Motore e Viewer 3D CAD o scollega uno spinotto per verificare subito la reazione OBD-II.',
+    initialFaults: {},
+  };
+
+  const dedicated: SimulatorScenario[] = [];
+  if (engine?.id === 'stellantis-12-puretech') {
+    dedicated.push({
+      id: 'wiki-puretech-oil',
+      badge: 'DIFETTO WIKI · EB2',
+      title: 'Cinghia a bagno d’olio / Spia pressione olio (P0524)',
+      vehicleName: fullName,
+      powertrain: layout,
+      baseHp: vehicle.powerHp,
+      baseNm: vehicle.torqueNm,
+      dtcCode: 'P0524',
+      customerComplaint:
+        '"Al minimo al semaforo si accende la spia rossa pressione olio e il pedale freno diventa duro: classico sintomo di residui cinghia EB2 nella succhieruola."',
+      hint: 'Ispeziona la Distribuzione (pin 2), verifica la caduta pressione olio sul banco e misura i valori con il Multimetro.',
+      initialFaults: { timing: true },
+      isWikiDedicated: true,
+    });
+  } else if (engine?.id === 'vag-19-tdi') {
+    dedicated.push({
+      id: 'wiki-tdi-bxe-oil',
+      badge: 'DIFETTO WIKI · 1.9 TDI',
+      title: 'Pressione olio / Bronzine BXE & Recovery VNT (P0524)',
+      vehicleName: fullName,
+      powertrain: layout,
+      baseHp: vehicle.powerHp,
+      baseNm: vehicle.torqueNm,
+      dtcCode: 'P0524',
+      customerComplaint:
+        '"Su 1.9 TDI BXE/BLS oltre i 160.000 km la pressione olio a caldo cala al minimo e il motore entra in protezione: verifica lubrificazione e geometria variabile."',
+      hint: 'Controlla Pressione Olio sul banco, ispeziona Distribuzione/Lubrificazione (pin 2) e verifica lo scanner OBD-II.',
+      initialFaults: { timing: true },
+      isWikiDedicated: true,
+    });
+  } else if (engine?.id === 'vag-ea888-gen3' || engine?.id === 'vag-ea888-gen2') {
+    dedicated.push({
+      id: 'wiki-tsi-coils',
+      badge: 'DIFETTO WIKI · 2.0 TSI',
+      title: 'Bobine accensione 2.0 TSI — Motore a 3 cilindri (P0300)',
+      vehicleName: fullName,
+      powertrain: layout,
+      baseHp: vehicle.powerHp,
+      baseNm: vehicle.torqueNm,
+      dtcCode: 'P0300',
+      customerComplaint:
+        '"Sotto carico in 3ª/4ª il 2.0 TSI strappa forte e la spia motore lampeggia: bobina originale in dispersione termica."',
+      hint: 'Leggi P0300 nello Scanner OBD-II, misura la resistenza sulle Bobine (pin 6) e sostituiscile o monta le bobine rosse R8.',
+      initialFaults: { coils: true },
+      isWikiDedicated: true,
+    });
+  } else if (engine?.id === 'bmw-n47') {
+    dedicated.push({
+      id: 'wiki-n47-chain',
+      badge: 'DIFETTO WIKI · BMW N47',
+      title: 'Catena distribuzione N47 allungata / Fuori fase (P0016)',
+      vehicleName: fullName,
+      powertrain: layout,
+      baseHp: vehicle.powerHp,
+      baseNm: vehicle.torqueNm,
+      dtcCode: 'P0016',
+      customerComplaint:
+        '"Si sente un marcato sfregamento metallico (maracas) tra 1.500 e 2.000 giri lato volano: allungamento catena distribuzione N47."',
+      hint: 'Seleziona Distribuzione (pin 2) e verifica la fase col Multimetro prima di procedere alla sostituzione kit.',
+      initialFaults: { timing: true },
+      isWikiDedicated: true,
+    });
+  }
+
+  let baseScenarios: SimulatorScenario[] = [];
+
+  if (diagClass === 'diesel_turbo') {
+    baseScenarios = [
+      {
+        id: 'diesel-overboost',
+        badge: 'DIESEL TURBO · P0234',
+        title: 'Recovery sovralimentazione / Geometria VNT (P0234)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0234',
+        customerComplaint:
+          '"In autostrada in salita supero i 3.000 giri e l’auto taglia potenza di colpo finché non spengo e riaccendo il quadro."',
+        hint: 'Usa Scanner OBD-II e Multimetro sulla Turbina VNT (pin 3) per sbloccare la geometria variabile.',
+        initialFaults: { turbo: true },
+      },
+      {
+        id: 'diesel-egr-dpf',
+        badge: 'DIESEL TURBO · P0401',
+        title: 'EGR / DPF intasato — Flusso insufficiente (P0401)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0401',
+        customerComplaint:
+          '"Spia avaria motore fissa dopo settimane di guida urbana, consumi saliti e fumo allo scarico in ripresa."',
+        hint: 'Controlla EGR / DPF (pin 7) con il Multimetro e ripristina la valvola bloccata.',
+        initialFaults: { egr_downpipe: true },
+      },
+      {
+        id: 'diesel-injectors',
+        badge: 'DIESEL TURBO · P0302',
+        title: 'Iniettori / Candelette — Avviamento irregolare (P0302)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0302',
+        customerComplaint:
+          '"A freddo il diesel gira zoppo per i primi minuti con forte vibrazione al minimo e odore di gasolio incombusto."',
+        hint: 'Ispeziona Iniettori / Candelette (pin 6) e misura tensione e impedenza con il Multimetro.',
+        initialFaults: { coils: true },
+      },
+      {
+        id: 'diesel-maf',
+        badge: 'DIESEL TURBO · P0101',
+        title: 'Sensore MAF / Debimetro starato (P0101)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0101',
+        customerComplaint:
+          '"L’auto è pigra sotto i 2.500 giri e non spinge in modo progressivo come prima, senza fumosità eccessiva."',
+        hint: 'Misura il segnale del Debimetro / Aspirazione MAF (pin 4) col Multimetro.',
+        initialFaults: { intake_maf: true },
+      },
+    ];
+  } else if (diagClass === 'benzina_turbo') {
+    baseScenarios = [
+      {
+        id: 'bturbo-misfire',
+        badge: 'BENZINA TURBO · P0300',
+        title: 'Mancata accensione bobine (P0300)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0300',
+        customerComplaint:
+          '"Il motore traballa al minimo e la spia gialla lampeggia appena affondo il pedale in accelerazione."',
+        hint: 'Leggi P0300 su OBD-II e misura le Bobine d’accensione (pin 6) con il Multimetro.',
+        initialFaults: { coils: true },
+      },
+      {
+        id: 'bturbo-underboost',
+        badge: 'BENZINA TURBO · P0299',
+        title: 'Perdita pressione turbo / WasteGate (P0299)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0299',
+        customerComplaint:
+          '"Si sente un sibilio marcato in accelerazione e il turbo non raggiunge più la pressione nominale."',
+        hint: 'Ispeziona Turbocompressore (pin 3) e verifica il boost sul banco prova.',
+        initialFaults: { turbo: true },
+      },
+      {
+        id: 'bturbo-lambda',
+        badge: 'BENZINA TURBO · P0171',
+        title: 'Sonda Lambda / Miscela magra (P0171)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0171',
+        customerComplaint:
+          '"Spia motore accesa fissa con leggero vuoto di erogazione ai medi regimi e minimo leggermente alto."',
+        hint: 'Ispeziona Sonda Lambda / Scarico (pin 7) e verifica la lettura resistiva col Multimetro.',
+        initialFaults: { egr_downpipe: true },
+      },
+      {
+        id: 'bturbo-oil',
+        badge: 'BENZINA TURBO · P0524',
+        title: 'Pressione olio bassa / Distribuzione (P0524)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0524',
+        customerComplaint:
+          '"A motore caldo compare l’avviso di bassa pressione olio al minimo con ticchettio lato distribuzione."',
+        hint: 'Controlla la Pressione Olio sul banco e ispeziona Distribuzione & Pompa Olio (pin 2).',
+        initialFaults: { timing: true },
+      },
+    ];
+  } else if (diagClass === 'benzina_aspirato') {
+    baseScenarios = [
+      {
+        id: 'bna-coils',
+        badge: 'BENZINA ASPIRATO · P0300',
+        title: 'Bobine / Candele — Mancate accensioni (P0300)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0300',
+        customerComplaint:
+          '"Il motore aspirato strappa in ripresa dai bassi giri e perde regolarità al minimo."',
+        hint: 'Verifica Bobine & Candele (pin 6) con OBD-II e Multimetro.',
+        initialFaults: { coils: true },
+      },
+      {
+        id: 'bna-throttle',
+        badge: 'BENZINA ASPIRATO · P0505',
+        title: 'Corpo farfallato / Minimo instabile (P0505)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0505',
+        customerComplaint:
+          '"Quando premo la frizione prima di fermarmi, il minimo oscilla tra 500 e 1.400 giri e talvolta si spegne."',
+        hint: 'Ispeziona Aspirazione / Corpo Farfallato (pin 4) e controlla la tensione segnale col Multimetro.',
+        initialFaults: { intake_maf: true },
+      },
+      {
+        id: 'bna-oil',
+        badge: 'BENZINA ASPIRATO · P0524',
+        title: 'Pressione olio bassa / Sensore fase (P0524)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0524',
+        customerComplaint:
+          '"Dopo una guida brillante la spia olio lampeggia al minimo e la fasatura variabile risponde in ritardo."',
+        hint: 'Verifica P. Olio sul banco prova e controlla Distribuzione / Pompa Olio (pin 2).',
+        initialFaults: { timing: true },
+      },
+      {
+        id: 'bna-battery',
+        badge: 'BENZINA ASPIRATO · P0562',
+        title: 'Batteria / Alternatore — Tensione bassa (P0562)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0562',
+        customerComplaint:
+          '"Avviamento stentato al mattino, luci che calano d’intensità e spie ABS/servosterzo accese."',
+        hint: 'Misura la tensione DC sulla Batteria 12V (pin 8) con il Multimetro.',
+        initialFaults: { battery: true },
+      },
+    ];
+  } else {
+    // Ibrido / Elettrico
+    baseScenarios = [
+      {
+        id: 'ev-hvil',
+        badge: 'EV / IBRIDO · P0A0D',
+        title: 'Blocco sicurezza HVIL Alta Tensione (P0A0D)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0A0D',
+        customerComplaint:
+          '"Sul quadro compare errore sistema alta tensione (HVIL) e la trazione elettrica resta bloccata in P."',
+        hint: 'Controlla il Cablaggio HV / Interlock (pin 6) con il Multimetro e ripristina il circuito.',
+        initialFaults: { coils: true },
+      },
+      {
+        id: 'ev-12v',
+        badge: 'EV / IBRIDO · P0562',
+        title: 'Batteria servizi 12V scarica (P0562)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0562',
+        customerComplaint:
+          '"Nonostante la batteria di trazione sia carica, l’auto non chiude i contattori principali all’avvio."',
+        hint: 'Verifica la tensione della Batteria Servizi 12V (pin 8) col Multimetro.',
+        initialFaults: { battery: true },
+      },
+      {
+        id: 'ev-cooling',
+        badge: 'EV / IBRIDO · P0A78',
+        title: 'Surriscaldamento inverter / pacco batterie (P0A78)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0A78',
+        customerComplaint:
+          '"Dopo una ricarica rapida o salita prolungata l’auto taglia potenza in modalità tartaruga per temperatura elevata."',
+        hint: 'Ispeziona il Circuito Raffreddamento Inverter/Batterie (pin 5) e controlla la temperatura sul banco.',
+        initialFaults: { intercooler: true },
+      },
+      {
+        id: 'ev-pmsm',
+        badge: 'EV / IBRIDO · P0A3F',
+        title: 'Sensore coppia / motore PMSM (P0A3F)',
+        vehicleName: fullName,
+        powertrain: layout,
+        baseHp: vehicle.powerHp,
+        baseNm: vehicle.torqueNm,
+        dtcCode: 'P0A3F',
+        customerComplaint:
+          '"Frenata rigenerativa disattivata e risposta irregolare dell’acceleratore a bassa velocità."',
+        hint: 'Controlla Inverter / Modulo PMSM (pin 3) tramite Scanner OBD-II e Multimetro.',
+        initialFaults: { turbo: true },
+      },
+    ];
+  }
+
+  // Evita duplicati se la diagnosi Wiki copre già lo stesso codice DTC
+  const dedicatedDtcs = new Set(dedicated.map((d) => d.dtcCode).filter(Boolean));
+  const filteredBase = baseScenarios.filter((s) => !s.dtcCode || !dedicatedDtcs.has(s.dtcCode));
+
+  return [freeMode, ...dedicated, ...filteredBase];
+}

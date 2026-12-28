@@ -1,24 +1,32 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import {
+  Activity,
   AlertTriangle,
+  Calculator,
   Car,
+  Check,
   CheckCircle2,
   Clock,
+  Cloud,
   Cpu,
   Download,
   Eye,
   Flame,
-  Fuel,
+  Loader2,
+  Lock,
+  LogIn,
+  Pencil,
   Plus,
   Share2,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Upload,
   Wrench,
+  X,
 } from 'lucide-react';
 import {
   DEFAULT_VISUAL_MODS,
-  type FuelType,
   type GarageCar,
   type MaintenanceCategory,
   type MaintenanceLogEntry,
@@ -26,15 +34,20 @@ import {
   type RealModSpec,
   type VisualModsConfig,
 } from '../../core/types';
+import { getGarageAccessDecision } from '../../core/garageSync';
 import { evaluateCategorizedMaintenance } from '../../core/maintenanceEngine';
 import { getRecommendedModsForVehicle } from '../../core/modAdvisor';
 import { computeLiveVehicleTelemetry } from '../../services/vehicleWikiApi';
-import { CATALOG, CATALOG_BY_ID, PAINT_SWATCHES } from '../../data/catalog';
+import { CATALOG_BY_ID } from '../../data/catalog';
 import { ENGINES_BY_ID } from '../../data/engines';
 import { MODS_BY_ID } from '../../data/modsCatalog';
 import { MAINTENANCE_CATEGORIES } from '../../data/maintenanceCatalog';
 import { SketchfabViewer3D } from '../../components/three/SketchfabViewer3D';
+import { DynoChart } from '../../components/DynoChart';
+import { ItalyCostWidget } from '../../components/ItalyCostWidget';
+import { VehiclePicker } from '../../components/VehiclePicker';
 import { deriveVisualModsFromEntries } from '../../state/useCarFixStore';
+import type { CloudSyncUiState } from '../../services/supabaseCommunity';
 
 interface GarageViewProps {
   garageCars: GarageCar[];
@@ -51,6 +64,11 @@ interface GarageViewProps {
   onLogMaintenance: (
     carId: string,
     payload: Omit<MaintenanceLogEntry, 'id' | 'completedDate'>,
+  ) => void;
+  onUpdateMaintenanceLog: (
+    carId: string,
+    logId: string,
+    patch: Partial<Pick<MaintenanceLogEntry, 'completedAtKm' | 'costEur'>>,
   ) => void;
   onRemoveMaintenanceLog: (carId: string, logId: string) => void;
   onAddMod: (
@@ -81,6 +99,11 @@ interface GarageViewProps {
   }) => void;
   onExportJson: () => string;
   onImportJson: (jsonText: string) => boolean;
+  isAuthenticated: boolean;
+  userHandle: string;
+  cloudSyncState?: CloudSyncUiState;
+  onSyncGarageCloud: () => void;
+  onRequireAuth: (reason: string, afterAuth: () => void) => void;
 }
 
 const MOD_CATEGORIES: Array<{ value: ModCategory; label: string }> = [
@@ -99,6 +122,7 @@ export function GarageView({
   onUpdateCarVisualMods,
   onRemoveCar,
   onLogMaintenance,
+  onUpdateMaintenanceLog,
   onRemoveMaintenanceLog,
   onAddMod,
   onRemoveMod,
@@ -108,24 +132,25 @@ export function GarageView({
   onPublishToCommunity,
   onExportJson,
   onImportJson,
+  isAuthenticated,
+  userHandle,
+  cloudSyncState = { status: 'idle' },
+  onSyncGarageCloud,
+  onRequireAuth,
 }: GarageViewProps) {
-  const allBrands = useMemo(
-    () => Array.from(new Set(CATALOG.map((c) => c.brand))).sort((a, b) => a.localeCompare(b)),
-    [],
-  );
-
-  const [selectedBrand, setSelectedBrand] = useState('Volkswagen');
-  const [selectedFuel, setSelectedFuel] = useState<'ALL' | FuelType>('ALL');
   const [selectedVehicleId, setSelectedVehicleId] = useState('vw-golf-5-tdi-bkc');
   const [nickname, setNickname] = useState('');
   const [initialKm, setInitialKm] = useState(145000);
   const [transmission, setTransmission] = useState<'Manuale' | 'Automatico'>('Manuale');
 
   const [activeCarId, setActiveCarId] = useState<string | null>(garageCars[0]?.id ?? null);
-  const [paintNonce, setPaintNonce] = useState(0);
   const [activeMaintCat, setActiveMaintCat] = useState<'ALL' | MaintenanceCategory>('ALL');
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [costDraftEur, setCostDraftEur] = useState<Record<string, string>>({});
+  const [kmDraftByTask, setKmDraftByTask] = useState<Record<string, string>>({});
+  const [editingLogId, setEditingLogId] = useState<string | null>(null);
+  const [editLogKm, setEditLogKm] = useState<string>('');
+  const [editLogCost, setEditLogCost] = useState<string>('');
 
   const [selectedRealModId, setSelectedRealModId] = useState<string>('');
   const [modCategory, setModCategory] = useState<ModCategory>('exhaust');
@@ -134,27 +159,6 @@ export function GarageView({
   const [modKm, setModKm] = useState(145000);
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
   const [importNotice, setImportNotice] = useState<string | null>(null);
-
-  const fuelsForSelectedBrand = useMemo(() => {
-    const set = new Set<FuelType>();
-    for (const c of CATALOG) {
-      if (c.brand === selectedBrand) {
-        const eng = ENGINES_BY_ID[c.engineId];
-        if (eng) set.add(eng.fuelType);
-      }
-    }
-    return Array.from(set);
-  }, [selectedBrand]);
-
-  const modelsForPicker = useMemo(
-    () =>
-      CATALOG.filter(
-        (c) =>
-          c.brand === selectedBrand &&
-          (selectedFuel === 'ALL' || ENGINES_BY_ID[c.engineId]?.fuelType === selectedFuel),
-      ),
-    [selectedBrand, selectedFuel],
-  );
 
   const activeCar = useMemo(
     () => garageCars.find((c) => c.id === activeCarId) ?? garageCars[0] ?? null,
@@ -221,23 +225,6 @@ export function GarageView({
       activeCar.maintenanceLogs ?? [],
     );
   }, [activeCar, activeCatalogModel, activeEngine]);
-
-  const handleBrandChange = (brand: string) => {
-    setSelectedBrand(brand);
-    setSelectedFuel('ALL');
-    const first = CATALOG.find((c) => c.brand === brand);
-    if (first) setSelectedVehicleId(first.id);
-  };
-
-  const handleFuelChange = (fuel: 'ALL' | FuelType) => {
-    setSelectedFuel(fuel);
-    const matches = CATALOG.filter(
-      (c) =>
-        c.brand === selectedBrand &&
-        (fuel === 'ALL' || ENGINES_BY_ID[c.engineId]?.fuelType === fuel),
-    );
-    if (matches.length > 0) setSelectedVehicleId(matches[0].id);
-  };
 
   const handleCreateCar = () => {
     const model = CATALOG_BY_ID[selectedVehicleId];
@@ -306,38 +293,204 @@ export function GarageView({
   const normalizedActiveTransmission: 'Manuale' | 'Automatico' =
     activeCar?.transmission === 'Manuale' ? 'Manuale' : 'Automatico';
 
+  const garageAccess = getGarageAccessDecision(isAuthenticated);
+
+  // STATO OSPITE: Garage protetto da Login (nessuna auto demo modificabile in locale)
+  if (!garageAccess.allowed) {
+    const unlockHighlights = [
+      {
+        icon: Car,
+        title: 'Salva la tua auto reale',
+        desc: 'Scegli una o più vetture tra le 135 configurazioni con VehiclePicker e km reali.',
+      },
+      {
+        icon: ShieldCheck,
+        title: 'Storico tagliandi & scadenze',
+        desc: 'Monitoraggio predittivo su 7 categorie (distribuzione, cambio, freni, liquidi, revisione).',
+      },
+      {
+        icon: Calculator,
+        title: 'Costo Reale Italia',
+        desc: 'Calcolo automatico di Bollo, Superbollo (>185 kW), carburante e lavori probabili sui tuoi km.',
+      },
+      {
+        icon: Activity,
+        title: 'Curva Dyno Stock vs Mod',
+        desc: 'Grafico interattivo coppia e potenza ricalcolato in tempo reale con le modifiche installate.',
+      },
+      {
+        icon: Sparkles,
+        title: 'Mod Advisor su misura',
+        desc: 'Solo upgrade compatibili col tuo motore, guadagni stimati +CV/+Nm e 0–100 km/h.',
+      },
+      {
+        icon: Cloud,
+        title: 'Cloud Sync UE & Backup JSON',
+        desc: 'Sincronizzazione sicura su Supabase Francoforte (carfix_user_state) + esportazione JSON.',
+      },
+    ];
+
+    return (
+      <section
+        data-garage-locked-gate="true"
+        className="studio-grid min-h-screen bg-[#07070a] px-4 pb-20 pt-28 sm:px-6 sm:pt-32"
+      >
+        <div className="mx-auto max-w-5xl space-y-6">
+          <div className="glass-hud relative overflow-hidden rounded-3xl border border-cyan-400/25 p-6 text-center sm:p-10">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3.5 py-1.5">
+              <Lock className="h-3.5 w-3.5 text-amber-300" />
+              <span className="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-amber-200">
+                Area Personale Protetta · Account Gratuito
+              </span>
+            </div>
+
+            <h1 className="font-display mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+              Il Mio Garage
+            </h1>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+              Il tuo Garage personale salva auto reali, tagliandi, costi annui e modifiche sul tuo
+              profilo sincronizzato in cloud (<strong className="text-white">Supabase UE</strong>).
+              Accedi con Google, GitHub o Email per sbloccarlo subito — Showroom 3D, Simulator, VS,
+              Wiki Motori ed Euro 0→7 restano sempre liberi da ospite.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                data-garage-unlock-btn="true"
+                onClick={() =>
+                  onRequireAuth(
+                    'Accedi o registrati per sbloccare Il Mio Garage con salvataggio e Cloud Sync.',
+                    () => onSyncGarageCloud(),
+                  )
+                }
+                className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 text-sm font-bold text-black shadow-lg shadow-cyan-500/25 transition hover:brightness-110"
+              >
+                <LogIn className="h-4 w-4 shrink-0" />
+                Accedi o Registrati per sbloccare il Garage
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {unlockHighlights.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="glass-hud rounded-2xl border border-white/10 p-4 text-left"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/10 text-cyan-300">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <h2 className="font-heading mt-3 text-sm font-bold text-white">{item.title}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="min-h-screen bg-[#07070a] px-4 pb-20 pt-24 sm:px-6">
+    <section className="min-h-screen bg-[#07070a] px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
       <div className="mx-auto max-w-7xl space-y-6">
-        {/* Header + Backup JSON */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+        {/* Header + Backup JSON (3 pulsanti compatti su una sola riga desktop) */}
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="min-w-0">
             <span className="font-mono-tech text-xs uppercase tracking-widest text-cyan-400">
               Garage Digitale 3D · Tagliandi 7 Categorie & Modifiche Su Misura
             </span>
             <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Il Mio Garage
             </h1>
-            <p className="mt-1 text-sm text-zinc-400">
+            <p className="mt-1 max-w-2xl text-sm text-zinc-400">
               Gestisci i tuoi veicoli in 3D, registra ogni intervento nei 7 impianti principali e
               installa modifiche reali consigliate con incremento stimato di CV, Nm e 0–100.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/10"
+          <div className="flex w-full flex-col items-stretch gap-1.5 sm:w-auto sm:shrink-0 sm:items-end">
+            <div
+              data-garage-header-actions="true"
+              className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-nowrap sm:items-center"
             >
-              <Download className="h-3.5 w-3.5" />
-              Esporta Backup JSON
-            </button>
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/10">
-              <Upload className="h-3.5 w-3.5" />
-              Importa JSON
-              <input type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
-            </label>
+              <button
+                type="button"
+                data-garage-sync-btn="true"
+                data-sync-status={cloudSyncState.status}
+                title={
+                  cloudSyncState.status === 'error'
+                    ? `${cloudSyncState.errorDetail || 'Errore sincronizzazione'} — Clicca per riprovare`
+                    : isAuthenticated
+                      ? 'Sincronizza Garage su Supabase UE'
+                      : 'Accedi per sincronizzare il Garage in cloud'
+                }
+                disabled={cloudSyncState.status === 'syncing'}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    onRequireAuth(
+                      'Accedi per attivare il Cloud Sync del Garage su Supabase UE.',
+                      onSyncGarageCloud,
+                    );
+                    return;
+                  }
+                  onSyncGarageCloud();
+                }}
+                className={`col-span-2 flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap transition disabled:cursor-wait disabled:opacity-80 sm:col-span-1 ${
+                  cloudSyncState.status === 'error'
+                    ? 'border-rose-400/55 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
+                    : cloudSyncState.status === 'syncing'
+                      ? 'border-cyan-400/45 bg-cyan-500/15 text-cyan-200'
+                      : isAuthenticated
+                        ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                        : 'border-cyan-400/35 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20'
+                }`}
+              >
+                {cloudSyncState.status === 'error' ? (
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                ) : cloudSyncState.status === 'syncing' ? (
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-cyan-300" />
+                ) : cloudSyncState.status === 'ok' ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                ) : isAuthenticated ? (
+                  <Cloud className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                )}
+                {cloudSyncState.label ||
+                  (isAuthenticated ? 'Sincronizza Cloud' : 'Cloud Sync Garage')}
+              </button>
+              <button
+                type="button"
+                onClick={handleExport}
+                className="flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium whitespace-nowrap text-zinc-200 transition hover:bg-white/10"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" />
+                Esporta JSON
+              </button>
+              <label className="flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium whitespace-nowrap text-zinc-200 transition hover:bg-white/10">
+                <Upload className="h-3.5 w-3.5 shrink-0" />
+                Importa JSON
+                <input
+                  type="file"
+                  accept="application/json"
+                  onChange={handleImportFile}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {cloudSyncState.status === 'error' && (
+              <p
+                data-garage-sync-error="true"
+                className="font-mono-tech text-[11px] text-amber-300 sm:text-right"
+              >
+                {cloudSyncState.errorDetail || 'Sincronizzazione fallita.'} · Clicca su{' '}
+                <strong className="text-rose-200">Errore Sync</strong> per riprovare.
+              </p>
+            )}
           </div>
         </div>
 
@@ -347,70 +500,25 @@ export function GarageView({
           </div>
         )}
 
-        {/* Form aggiunta veicolo (SOLO Manuale / Automatico) */}
-        <div className="glass-hud rounded-2xl p-4 sm:p-5">
-          <div className="mb-3 flex items-center gap-2">
+        {/* Form aggiunta veicolo con VehiclePicker 2-step (Brand -> Modello & Motore) */}
+        <div data-tour="garage-add-car" className="glass-hud space-y-4 rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center gap-2">
             <Plus className="h-4 w-4 text-cyan-400" />
             <h2 className="font-heading text-sm font-semibold text-white">
-              Aggiungi un’auto al Garage
+              Aggiungi la tua auto al Garage Cloud
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-            <div className="sm:col-span-2">
-              <label className="font-mono-tech mb-1 block text-[10px] uppercase text-zinc-400">
-                Brand
-              </label>
-              <select
-                value={selectedBrand}
-                onChange={(e) => handleBrandChange(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
-              >
-                {allBrands.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <VehiclePicker
+            value={selectedVehicleId}
+            onChange={setSelectedVehicleId}
+            showGroupFilter
+            showQuickSearch
+            idPrefix="garage-add"
+          />
 
-            <div className="sm:col-span-2">
-              <label className="font-mono-tech mb-1 flex items-center gap-1 text-[10px] uppercase text-cyan-300">
-                <Fuel className="h-3 w-3" />
-                Alimentazione
-              </label>
-              <select
-                value={selectedFuel}
-                onChange={(e) => handleFuelChange(e.target.value as 'ALL' | FuelType)}
-                className="w-full rounded-xl border border-cyan-400/30 bg-[#0d0d12] px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
-              >
-                <option value="ALL">Tutte</option>
-                {fuelsForSelectedBrand.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sm:col-span-3">
-              <label className="font-mono-tech mb-1 block text-[10px] uppercase text-zinc-400">
-                Modello & Motore
-              </label>
-              <select
-                value={selectedVehicleId}
-                onChange={(e) => setSelectedVehicleId(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
-              >
-                {modelsForPicker.map((car) => (
-                  <option key={car.id} value={car.id}>
-                    {car.model} · {car.powerHp} CV
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-3 border-t border-white/10 pt-3 sm:grid-cols-12">
+            <div className="sm:col-span-5">
               <label className="font-mono-tech mb-1 block text-[10px] uppercase text-zinc-400">
                 Soprannome Build
               </label>
@@ -419,13 +527,13 @@ export function GarageView({
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="Es. La Mia Golfina"
-                className="w-full rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-base text-white placeholder:text-zinc-600 focus:border-cyan-400 focus:outline-none sm:text-xs"
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-5">
               <label className="font-mono-tech mb-1 block text-[10px] uppercase text-zinc-400">
-                KM / Cambio
+                KM Attuali / Cambio
               </label>
               <div className="flex gap-1.5">
                 <input
@@ -434,13 +542,13 @@ export function GarageView({
                   step={500}
                   value={initialKm}
                   onChange={(e) => setInitialKm(Number(e.target.value))}
-                  className="font-mono-tech w-24 rounded-xl border border-white/10 bg-[#0d0d12] px-2.5 py-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  className="font-mono-tech w-32 min-w-0 rounded-xl border border-white/10 bg-[#0d0d12] px-2.5 py-2.5 text-base text-white focus:border-cyan-400 focus:outline-none sm:text-xs"
                 />
                 <select
                   aria-label="Tipo di cambio"
                   value={transmission}
                   onChange={(e) => setTransmission(e.target.value as 'Manuale' | 'Automatico')}
-                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0d0d12] px-2 py-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0d0d12] px-2.5 py-2.5 text-base text-white focus:border-cyan-400 focus:outline-none sm:text-xs"
                 >
                   <option value="Manuale">Manuale</option>
                   <option value="Automatico">Automatico</option>
@@ -448,28 +556,29 @@ export function GarageView({
               </div>
             </div>
 
-            <div className="flex items-end sm:col-span-1">
+            <div className="flex items-end sm:col-span-2">
               <button
                 type="button"
                 onClick={handleCreateCar}
-                className="h-[42px] w-full cursor-pointer rounded-xl bg-cyan-400 text-sm font-bold text-black transition hover:bg-cyan-300"
+                className="h-[42px] w-full cursor-pointer rounded-xl bg-cyan-400 text-xs font-bold text-black transition hover:bg-cyan-300"
               >
-                Salva
+                + Aggiungi Auto
               </button>
             </div>
           </div>
         </div>
 
-        {/* Empty Garage State */}
+        {/* Empty Garage State (utente autenticato) */}
         {garageCars.length === 0 ? (
-          <div className="glass-hud rounded-3xl p-10 text-center">
+          <div className="glass-hud rounded-3xl p-8 text-center sm:p-10">
             <Car className="mx-auto h-10 w-10 text-cyan-400/80" />
             <h3 className="font-heading mt-3 text-xl font-bold text-white">
-              Il tuo Garage è ancora vuoto
+              Il tuo Garage personale è vuoto
             </h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-zinc-400">
-              Aggiungi una vettura qui sopra per visualizzare la sua sagoma 3D reale, monitorare i
-              7 impianti di manutenzione e scoprire le mod consigliate per il tuo motore!
+            <p className="mx-auto mt-1 max-w-lg text-sm text-zinc-400">
+              Scegli la tua prima auto dal selettore <strong className="text-white">VehiclePicker</strong>{' '}
+              qui sopra (oppure clicca <em>+ Salva nel Garage</em> dallo Showroom 3D) per attivare
+              tagliandi a 7 categorie, Costo Reale Italia, Curva Dyno e Mod Advisor.
             </p>
           </div>
         ) : (
@@ -558,34 +667,15 @@ export function GarageView({
               </div>
 
               {activeCar && activeCatalogModel && (
-                <div className="glass-hud relative h-[360px] overflow-hidden rounded-3xl sm:h-[420px] lg:col-span-8">
+                <div className="glass-hud relative h-[280px] overflow-hidden rounded-3xl sm:h-[340px] lg:col-span-8 lg:h-[420px]">
                   <SketchfabViewer3D
                     vehicle={activeCatalogModel}
-                    paintHex={activeCar.customColorHex}
-                    paintAppliedNonce={paintNonce + 1}
+                    paintHex={activeCatalogModel.defaultColor}
+                    paintAppliedNonce={0}
                     visualMods={mergedVisualMods}
                     compact
+                    onOpenSimulator={onOpenSimulator}
                   />
-
-                  <div className="pointer-events-auto absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/80 px-2.5 py-1.5 backdrop-blur-md">
-                    {PAINT_SWATCHES.slice(0, 6).map((sw) => (
-                      <button
-                        key={sw.hex}
-                        type="button"
-                        title={sw.name}
-                        onClick={() => {
-                          onUpdateCar(activeCar.id, { customColorHex: sw.hex });
-                          setPaintNonce((n) => n + 1);
-                        }}
-                        className={`h-4 w-4 cursor-pointer rounded-full border ${
-                          activeCar.customColorHex.toLowerCase() === sw.hex.toLowerCase()
-                            ? 'scale-110 border-white ring-1 ring-cyan-400'
-                            : 'border-white/25'
-                        }`}
-                        style={{ backgroundColor: sw.hex }}
-                      />
-                    ))}
-                  </div>
                 </div>
               )}
             </div>
@@ -639,21 +729,34 @@ export function GarageView({
                       </button>
                       <button
                         type="button"
+                        data-tour="garage-publish"
                         onClick={() => {
-                          onPublishToCommunity({
+                          const publishPayload = {
                             garageCar: activeCar,
-                            authorHandle: '@io_carfix',
+                            authorHandle: userHandle || '@io_carfix',
                             title: `${activeCatalogModel.brand} ${activeCar.nickname}`,
                             summary: `${activeEngine.code} con ${activeCar.currentKm.toLocaleString('it-IT')} km · Potenza stimata ${liveTelemetry.liveHp} CV / ${liveTelemetry.liveNm} Nm.`,
                             powerLabel: `${liveTelemetry.liveHp} CV`,
-                          });
+                          };
+                          if (!isAuthenticated) {
+                            onRequireAuth(
+                              'Accedi per pubblicare la tua build nella Community reale di CarFix.',
+                              () => onPublishToCommunity(publishPayload),
+                            );
+                            return;
+                          }
+                          onPublishToCommunity(publishPayload);
                           setPublishNotice('Build pubblicata nel feed Community!');
                           window.setTimeout(() => setPublishNotice(null), 3200);
                         }}
                         className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
                       >
-                        <Share2 className="h-3.5 w-3.5" />
-                        Pubblica
+                        {isAuthenticated ? (
+                          <Share2 className="h-3.5 w-3.5" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5" />
+                        )}
+                        Pubblica Build
                       </button>
                       <button
                         type="button"
@@ -749,8 +852,27 @@ export function GarageView({
                   </div>
                 </div>
 
+                {/* 1B. BANCO PROVA DINAMICO (STOCK VS MOD) + COSTO REALE ITALIA */}
+                <div data-tour="garage-dyno-mods" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                  <div className="lg:col-span-6">
+                    <DynoChart
+                      vehicle={activeCatalogModel}
+                      engine={activeEngine}
+                      liveHp={liveTelemetry.liveHp}
+                      liveNm={liveTelemetry.liveNm}
+                    />
+                  </div>
+                  <div className="lg:col-span-6">
+                    <ItalyCostWidget
+                      vehicle={activeCatalogModel}
+                      engine={activeEngine}
+                      currentKm={activeCar.currentKm}
+                    />
+                  </div>
+                </div>
+
                 {/* 2. PIANO MANUTENZIONE COMPLETO A TUTTA LARGHEZZA */}
-                <div className="glass-hud rounded-2xl p-5 sm:p-6 space-y-4">
+                <div data-tour="garage-maintenance" className="glass-hud rounded-2xl p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="font-heading flex items-center gap-2 text-lg font-bold text-white">
@@ -851,6 +973,11 @@ export function GarageView({
                                 </div>
                                 <p className="font-mono-tech mt-0.5 text-[10px] text-zinc-400">
                                   Ogni {ev.task.intervalKm.toLocaleString('it-IT')} km ·{' '}
+                                  {ev.lastCompleted && (
+                                    <span className="text-zinc-200">
+                                      Ultimo: {ev.lastCompleted.completedAtKm.toLocaleString('it-IT')} km ·{' '}
+                                    </span>
+                                  )}
                                   {ev.remainingKm <= 0 ? (
                                     <span className="text-rose-300">
                                       Scaduto da {Math.abs(ev.remainingKm).toLocaleString('it-IT')} km
@@ -861,17 +988,33 @@ export function GarageView({
                                       {ev.nextDueKm.toLocaleString('it-IT')} km)
                                     </span>
                                   )}
-                                  {ev.lastCompleted &&
-                                    ` · Ultimo: ${ev.lastCompleted.completedAtKm.toLocaleString('it-IT')} km`}
                                 </p>
                               </div>
                             </button>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <input
+                                type="number"
+                                min={0}
+                                step={500}
+                                aria-label={`Chilometri intervento ${ev.task.title}`}
+                                title="Chilometri a cui è stato eseguito l'intervento"
+                                data-maint-km-input={ev.task.id}
+                                value={kmDraftByTask[ev.task.id] ?? String(activeCar.currentKm)}
+                                onChange={(e) =>
+                                  setKmDraftByTask((prev) => ({
+                                    ...prev,
+                                    [ev.task.id]: e.target.value,
+                                  }))
+                                }
+                                className="font-mono-tech w-24 rounded-lg border border-cyan-400/30 bg-black/70 px-2 py-1 text-base text-white focus:border-cyan-400 focus:outline-none sm:text-[11px]"
+                              />
+                              <span className="font-mono-tech text-[10px] text-zinc-400">km</span>
                               <input
                                 type="number"
                                 min={0}
                                 placeholder="€"
+                                aria-label={`Costo in euro ${ev.task.title}`}
                                 value={costDraftEur[ev.task.id] ?? ''}
                                 onChange={(e) =>
                                   setCostDraftEur((prev) => ({
@@ -879,21 +1022,33 @@ export function GarageView({
                                     [ev.task.id]: e.target.value,
                                   }))
                                 }
-                                className="font-mono-tech w-16 rounded-lg border border-white/15 bg-black/70 px-2 py-1 text-[11px] text-white"
+                                className="font-mono-tech w-16 rounded-lg border border-white/15 bg-black/70 px-2 py-1 text-base text-white focus:border-cyan-400 focus:outline-none sm:text-[11px]"
                               />
                               <button
                                 type="button"
+                                data-maint-log-btn={ev.task.id}
                                 onClick={() => {
                                   const rawCost = Number(costDraftEur[ev.task.id]);
+                                  const rawKmStr = kmDraftByTask[ev.task.id];
+                                  const parsedKm =
+                                    rawKmStr !== undefined && rawKmStr.trim() !== ''
+                                      ? Math.max(0, Number(rawKmStr) || 0)
+                                      : activeCar.currentKm;
                                   onLogMaintenance(activeCar.id, {
                                     taskId: ev.task.id,
                                     taskTitle: ev.task.title,
-                                    completedAtKm: activeCar.currentKm,
-                                    costEur: Number.isFinite(rawCost) && rawCost > 0 ? rawCost : undefined,
+                                    completedAtKm: parsedKm,
+                                    costEur:
+                                      Number.isFinite(rawCost) && rawCost > 0 ? rawCost : undefined,
                                   });
                                   setCostDraftEur((prev) => ({ ...prev, [ev.task.id]: '' }));
+                                  setKmDraftByTask((prev) => {
+                                    const copy = { ...prev };
+                                    delete copy[ev.task.id];
+                                    return copy;
+                                  });
                                 }}
-                                className="cursor-pointer rounded-lg bg-emerald-400 px-2.5 py-1 text-[10px] font-bold text-black hover:bg-emerald-300"
+                                className="cursor-pointer rounded-lg bg-emerald-400 px-2.5 py-1.5 text-[10px] font-bold text-black hover:bg-emerald-300"
                               >
                                 Segna Fatto
                               </button>
@@ -928,25 +1083,105 @@ export function GarageView({
                         Storico Interventi Registrati ({activeCar.maintenanceLogs!.length})
                       </p>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {activeCar.maintenanceLogs!.map((log) => (
-                          <div
-                            key={log.id}
-                            className="flex items-center justify-between rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs"
-                          >
-                            <span className="text-zinc-200">
-                              <strong className="text-emerald-300">{log.taskTitle}</strong> · a{' '}
-                              {log.completedAtKm.toLocaleString('it-IT')} km ({log.completedDate})
-                              {typeof log.costEur === 'number' ? ` · ${log.costEur} €` : ''}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => onRemoveMaintenanceLog(activeCar.id, log.id)}
-                              className="cursor-pointer p-1 text-zinc-500 hover:text-rose-400"
+                        {activeCar.maintenanceLogs!.map((log) => {
+                          const isEditing = editingLogId === log.id;
+                          return (
+                            <div
+                              key={log.id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        ))}
+                              {isEditing ? (
+                                <div className="flex flex-1 flex-wrap items-center gap-1.5">
+                                  <span className="w-full text-[11px] font-bold text-emerald-300">
+                                    {log.taskTitle}
+                                  </span>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step={500}
+                                    aria-label="Modifica km intervento"
+                                    value={editLogKm}
+                                    onChange={(e) => setEditLogKm(e.target.value)}
+                                    className="font-mono-tech w-24 rounded border border-cyan-400/40 bg-black px-2 py-1 text-base text-white sm:text-[11px]"
+                                  />
+                                  <span className="font-mono-tech text-[10px] text-zinc-400">km</span>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    placeholder="€"
+                                    aria-label="Modifica costo euro"
+                                    value={editLogCost}
+                                    onChange={(e) => setEditLogCost(e.target.value)}
+                                    className="font-mono-tech w-16 rounded border border-white/20 bg-black px-2 py-1 text-base text-white sm:text-[11px]"
+                                  />
+                                  <button
+                                    type="button"
+                                    aria-label="Salva modifica intervento"
+                                    onClick={() => {
+                                      const parsedKm = Math.max(0, Number(editLogKm) || 0);
+                                      const parsedCost = Number(editLogCost);
+                                      onUpdateMaintenanceLog(activeCar.id, log.id, {
+                                        completedAtKm: parsedKm,
+                                        costEur:
+                                          editLogCost.trim() !== '' &&
+                                          Number.isFinite(parsedCost) &&
+                                          parsedCost >= 0
+                                            ? parsedCost
+                                            : undefined,
+                                      });
+                                      setEditingLogId(null);
+                                    }}
+                                    className="cursor-pointer rounded bg-emerald-400 p-1 text-black hover:bg-emerald-300"
+                                  >
+                                    <Check className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label="Annulla modifica intervento"
+                                    onClick={() => setEditingLogId(null)}
+                                    className="cursor-pointer rounded border border-white/15 p-1 text-zinc-300 hover:text-white"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <span className="text-zinc-200">
+                                    <strong className="text-emerald-300">{log.taskTitle}</strong> · a{' '}
+                                    {log.completedAtKm.toLocaleString('it-IT')} km ({log.completedDate})
+                                    {typeof log.costEur === 'number' ? ` · ${log.costEur} €` : ''}
+                                  </span>
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      title="Modifica km o costo"
+                                      aria-label={`Modifica intervento ${log.taskTitle}`}
+                                      onClick={() => {
+                                        setEditingLogId(log.id);
+                                        setEditLogKm(String(log.completedAtKm));
+                                        setEditLogCost(
+                                          typeof log.costEur === 'number' ? String(log.costEur) : '',
+                                        );
+                                      }}
+                                      className="cursor-pointer p-1 text-zinc-400 hover:text-cyan-300"
+                                    >
+                                      <Pencil className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      title="Elimina intervento"
+                                      aria-label={`Elimina intervento ${log.taskTitle}`}
+                                      onClick={() => onRemoveMaintenanceLog(activeCar.id, log.id)}
+                                      className="cursor-pointer p-1 text-zinc-500 hover:text-rose-400"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1103,6 +1338,7 @@ export function GarageView({
                       />
                       <button
                         type="button"
+                        data-tour="garage-publish"
                         onClick={() => {
                           if (!modTitle.trim()) return;
                           onAddMod(activeCar.id, {

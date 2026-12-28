@@ -99,7 +99,7 @@ export const EURO_STANDARDS_GUIDE: EuroStandardGuide[] = [
     hardwareIntroduced: ['DPF obbligatorio (Diesel)', 'EGR ad alta e bassa pressione', 'Iniezione diretta benzina (GDI)'],
     reliabilitySideEffects:
       'Periodo critico di transizione: primi diesel soffocati in città (rigenerazioni continue) e primi benzina turbo a iniezione diretta con accumulo carbonioso sulle valvole e consumi d’olio (EA888 Gen2, 1.4 TSI EA111).',
-    ztlItalyStatus: 'Diesel Euro 5 già nel mirino: bloccati a Milano Area B (salvo deroghe Move-In) e limiti progressivi nelle grandi aree urbane.',
+    ztlItalyStatus: 'Quadro 2026: Milano Area B resta attiva sui Diesel Euro 5 (salvo MoVe-In/deroghe), mentre nel Bacino Padano il blocco strutturale è prorogato al 1° ottobre 2027 (DL 167/2026) con stop temporanei in emergenza PM10. Benzina e GPL/Metano Euro 5 circolano liberamente.',
     buyingAdvice: 'Controlla sempre i km reali e lo stato DPF sui diesel; verifica se i benzina 2009-2013 hanno subito richiami o aggiornamenti.',
     exampleEngineIds: ['bmw-n47', 'vag-ea888-gen2', 'chevy-ls3'],
   },

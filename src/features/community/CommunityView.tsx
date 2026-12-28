@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import {
   ArrowBigUp,
   BookOpen,
+  Cloud,
   Eye,
   Gauge,
+  Lock,
   MessageCircle,
   Scale,
   Send,
@@ -18,8 +20,12 @@ import { MODS_BY_ID, MODS_CATALOG } from '../../data/modsCatalog';
 
 interface CommunityViewProps {
   builds: CommunityBuild[];
+  isAuthenticated: boolean;
+  userHandle: string;
+  cloudBuildsCount: number;
   onToggleUpvote: (buildId: string) => void;
   onAddComment: (buildId: string, author: string, text: string) => void;
+  onRequireAuth: (reason: string, afterAuth: () => void) => void;
   onOpenInShowroom: (
     vehicleId: string,
     paintHex?: string,
@@ -39,8 +45,12 @@ const CATEGORY_LABELS: Record<'ALL' | ModCategory, string> = {
 
 export function CommunityView({
   builds,
+  isAuthenticated,
+  userHandle,
+  cloudBuildsCount,
   onToggleUpvote,
   onAddComment,
+  onRequireAuth,
   onOpenInShowroom,
 }: CommunityViewProps) {
   const [subTab, setSubTab] = useState<'builds' | 'mods_guide'>('builds');
@@ -73,20 +83,32 @@ export function CommunityView({
   }, [modCategoryFilter]);
 
   return (
-    <section className="studio-grid min-h-screen bg-[#08080b] px-4 pb-16 pt-28 sm:px-6">
+    <section className="studio-grid min-h-screen bg-[#08080b] px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-cyan-400">
-              ModsNation Inspired · Modifiche Reali & Cosa Cambia
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-cyan-400">
+                CarFix · Modifiche Reali & Cosa Cambia
+              </span>
+              {cloudBuildsCount > 0 ? (
+                <span className="font-mono-tech inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+                  <Cloud className="h-3 w-3" />
+                  Community Live ({cloudBuildsCount} cloud + 6 curate)
+                </span>
+              ) : (
+                <span className="font-mono-tech rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                  Salvataggio locale · esporta JSON per condividere
+                </span>
+              )}
+            </div>
             <h1 className="font-display hero-title-clamp mt-1 font-bold text-white">
-              Community & Guida Modifiche
+              Build & Guida Modifiche
             </h1>
             <p className="mt-1 max-w-3xl text-sm text-zinc-400">
-              Clicca su qualsiasi modifica all’interno di una build (es.{' '}
-              <span className="text-cyan-300">Scarico Centrale R32 Golf 5</span>) per leggere cosa cambia davvero a livello di
-              sound, prestazioni, affidabilità e legalità in Italia — oppure provala subito in 3D!
+              Esplora esempi di build reali salvati localmente sul tuo browser e clicca su qualsiasi
+              modifica (es. <span className="text-cyan-300">Scarico Centrale R32 Golf 5</span>) per
+              leggere sound, prestazioni, affidabilità e legalità in Italia — oppure provala in 3D!
             </p>
           </div>
 
@@ -121,7 +143,7 @@ export function CommunityView({
         {subTab === 'builds' ? (
           <>
             {/* Tag Filters */}
-            <div className="flex flex-wrap gap-1.5">
+            <div data-tour="community-filters" className="flex flex-wrap gap-1.5">
               {availableTags.map((tag) => (
                 <button
                   key={tag}
@@ -139,7 +161,7 @@ export function CommunityView({
             </div>
 
             {/* Bento Grid */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div data-tour="community-builds-grid" className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {filteredBuilds.map((build) => {
                 const car = CATALOG_BY_ID[build.vehicleId];
                 const commentsOpen = openCommentsId === build.id;
@@ -250,18 +272,28 @@ export function CommunityView({
                     </div>
 
                     {/* Actions Footer */}
-                    <div className="mt-4 border-t border-white/10 pt-3">
+                    <div data-tour="community-actions" className="mt-4 border-t border-white/10 pt-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => onToggleUpvote(build.id)}
+                            onClick={() => {
+                              if (!isAuthenticated) {
+                                onRequireAuth(
+                                  'Accedi per lasciare un Upvote reale nella Community CarFix.',
+                                  () => onToggleUpvote(build.id),
+                                );
+                                return;
+                              }
+                              onToggleUpvote(build.id);
+                            }}
                             className={`flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                               build.userUpvoted
                                 ? 'border-cyan-400 bg-cyan-400 text-black'
                                 : 'border-white/15 bg-white/5 text-zinc-200 hover:border-cyan-400/50'
                             }`}
                           >
+                            {!isAuthenticated && <Lock className="h-3 w-3 text-cyan-300" />}
                             <ArrowBigUp className="h-4 w-4" />
                             {build.upvotes}
                           </button>
@@ -274,7 +306,9 @@ export function CommunityView({
                             className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-zinc-300 hover:text-white"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
-                            {build.comments.length} commenti
+                            {build.comments.length === 1
+                              ? '1 commento'
+                              : `${build.comments.length} commenti`}
                           </button>
                         </div>
 
@@ -316,25 +350,43 @@ export function CommunityView({
                               value={commentAuthor}
                               onChange={(e) => setCommentAuthor(e.target.value)}
                               placeholder="@tuonome"
-                              className="font-mono-tech w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-white sm:w-32"
+                              className="font-mono-tech w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-base text-white sm:w-32 sm:text-xs"
                             />
                             <input
                               type="text"
                               value={commentText}
                               onChange={(e) => setCommentText(e.target.value)}
                               placeholder="Scrivi un consiglio su tagliando o mods..."
-                              className="flex-1 rounded-xl border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-white"
+                              className="flex-1 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-base text-white sm:text-xs"
                             />
                             <button
                               type="button"
                               onClick={() => {
-                                if (!commentText.trim()) return;
-                                onAddComment(build.id, commentAuthor, commentText);
+                                const text = commentText.trim();
+                                if (!text) return;
+                                const authorToUse = isAuthenticated
+                                  ? userHandle || commentAuthor
+                                  : commentAuthor;
+                                if (!isAuthenticated) {
+                                  onRequireAuth(
+                                    'Accedi per pubblicare un commento reale nella Community CarFix.',
+                                    () => {
+                                      onAddComment(build.id, authorToUse, text);
+                                      setCommentText('');
+                                    },
+                                  );
+                                  return;
+                                }
+                                onAddComment(build.id, authorToUse, text);
                                 setCommentText('');
                               }}
-                              className="flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-cyan-400 px-3 py-1.5 text-xs font-bold text-black hover:bg-cyan-300"
+                              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-xl bg-cyan-400 px-3 py-2 text-xs font-bold text-black hover:bg-cyan-300"
                             >
-                              <Send className="h-3.5 w-3.5" />
+                              {isAuthenticated ? (
+                                <Send className="h-3.5 w-3.5" />
+                              ) : (
+                                <Lock className="h-3.5 w-3.5" />
+                              )}
                               Invia
                             </button>
                           </div>

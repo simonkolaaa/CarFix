@@ -51,6 +51,11 @@ function Golf5R32RearScene({
   const smokeMeshRef = useRef<THREE.InstancedMesh>(null);
   const smokeDummy = useMemo(() => new THREE.Object3D(), []);
   const smokeTexture = useMemo(() => createSmokeSpriteTexture(), []);
+  useEffect(() => {
+    return () => {
+      smokeTexture.dispose();
+    };
+  }, [smokeTexture]);
   const smokeState = useMemo(
     () =>
       Array.from({ length: SMOKE_PARTICLES }, (_, i) => ({
@@ -408,14 +413,32 @@ export function CinematicGolfIntro({ onComplete }: CinematicGolfIntroProps) {
   const startTimeRef = useRef(performance.now());
   const [titleVisible, setTitleVisible] = useState(false);
   const [wipeOpacity, setWipeOpacity] = useState(0);
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => onCompleteRef.current(), 5300);
+    const win = window as unknown as { __carfixIntroPlayed?: boolean };
+    const notifyDone = () => {
+      win.__carfixIntroPlayed = true;
+      window.dispatchEvent(new CustomEvent('carfix:intro-done'));
+      onCompleteRef.current();
+    };
+
+    if (
+      win.__carfixIntroPlayed ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      notifyDone();
+      return;
+    }
+
+    const timer = window.setTimeout(notifyDone, 5300);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCompleteRef.current();
+      if (e.key === 'Escape') notifyDone();
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -430,7 +453,11 @@ export function CinematicGolfIntro({ onComplete }: CinematicGolfIntroProps) {
       exit={{ opacity: 0, transition: { duration: 0.45 } }}
       className="fixed inset-0 z-50 overflow-hidden bg-[#050508]"
     >
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0.9, 4.65], fov: 44 }}>
+      <Canvas
+        shadows={!isMobile}
+        dpr={isMobile ? [1, 1.25] : [1, 2]}
+        camera={{ position: [0, 0.9, 4.65], fov: isMobile ? 52 : 44 }}
+      >
         <Golf5R32RearScene
           startTimeRef={startTimeRef}
           onTitleReveal={setTitleVisible}
@@ -443,9 +470,9 @@ export function CinematicGolfIntro({ onComplete }: CinematicGolfIntroProps) {
         initial={{ opacity: 0, y: 18 }}
         animate={titleVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute inset-x-0 top-12 flex flex-col items-center text-center sm:top-16"
+        className="pointer-events-none absolute inset-x-0 top-20 flex flex-col items-center px-4 text-center sm:top-16"
       >
-        <h1 className="font-display bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-6xl font-black tracking-tight text-transparent sm:text-8xl">
+        <h1 className="font-display bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-5xl font-black tracking-tight text-transparent sm:text-8xl">
           CARFIX
         </h1>
         <p className="font-mono-tech mt-2 text-xs uppercase tracking-[0.42em] text-zinc-300 sm:text-sm">
@@ -467,10 +494,15 @@ export function CinematicGolfIntro({ onComplete }: CinematicGolfIntroProps) {
 
       <button
         type="button"
-        onClick={onComplete}
-        className="font-mono-tech absolute right-5 top-5 z-20 cursor-pointer rounded-full border border-white/15 bg-black/70 px-4 py-2 text-[11px] uppercase tracking-widest text-zinc-200 backdrop-blur-md transition hover:border-cyan-400 hover:text-white"
+        onClick={() => {
+          (window as unknown as { __carfixIntroPlayed?: boolean }).__carfixIntroPlayed = true;
+          window.dispatchEvent(new CustomEvent('carfix:intro-done'));
+          onComplete();
+        }}
+        style={{ top: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
+        className="font-mono-tech absolute right-4 z-20 flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/75 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-100 backdrop-blur-md transition hover:border-cyan-400 hover:text-white"
       >
-        Salta Intro [ESC]
+        Salta Intro
       </button>
     </motion.div>
   );

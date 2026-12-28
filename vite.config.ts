@@ -5,9 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
-  optimizeDeps: {
-    exclude: ['@imgly/background-removal'],
-  },
   build: {
     rollupOptions: {
       output: {

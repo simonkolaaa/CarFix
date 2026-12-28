@@ -1,4 +1,5 @@
 import type { CuratedRecall, RecallItem } from '../core/types';
+import { idbCacheGet, idbCacheSet } from './localCacheDb';
 
 interface NhtsaRecallRaw {
   NHTSACampaignNumber?: string;
@@ -8,12 +9,7 @@ interface NhtsaRecallRaw {
   Remedy?: string;
 }
 
-interface NhtsaCacheEntry {
-  timestamp: number;
-  items: RecallItem[];
-}
-
-const CACHE_PREFIX = 'carfix_nhtsa_v1_';
+const CACHE_PREFIX = 'carfix_nhtsa_v2_';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export async function fetchVehicleRecalls(
@@ -21,7 +17,8 @@ export async function fetchVehicleRecalls(
   model: string,
   year: number,
   euCurated: CuratedRecall[] = [],
-): Promise<{ items: RecallItem[]; liveLoaded: boolean }> {
+  soldInUsa = true,
+): Promise<{ items: RecallItem[]; liveLoaded: boolean; marketScope: 'US_AND_EU' | 'EU_ONLY' }> {
   const curatedItems: RecallItem[] = euCurated.map((r) => ({
     id: r.id,
     source: 'EU_CURATED',
@@ -31,21 +28,23 @@ export async function fetchVehicleRecalls(
     remedy: r.remedy,
   }));
 
-  const cacheKey = `${CACHE_PREFIX}${make.toUpperCase()}_${model.toUpperCase()}_${year}`;
+  // I modelli EU-only non vanno interrogati su NHTSA USA per evitare falsi "0 richiami"
+  if (!soldInUsa) {
+    return {
+      items: curatedItems,
+      liveLoaded: false,
+      marketScope: 'EU_ONLY',
+    };
+  }
 
-  try {
-    const rawCache = localStorage.getItem(cacheKey);
-    if (rawCache) {
-      const parsed = JSON.parse(rawCache) as NhtsaCacheEntry;
-      if (Date.now() - parsed.timestamp < CACHE_TTL_MS) {
-        return {
-          items: [...curatedItems, ...parsed.items],
-          liveLoaded: true,
-        };
-      }
-    }
-  } catch {
-    // Ignore storage parse failure
+  const cacheKey = `${CACHE_PREFIX}${make.toUpperCase()}_${model.toUpperCase()}_${year}`;
+  const cached = await idbCacheGet<RecallItem[]>(cacheKey);
+  if (cached) {
+    return {
+      items: [...curatedItems, ...cached],
+      liveLoaded: true,
+      marketScope: 'US_AND_EU',
+    };
   }
 
   try {
@@ -57,7 +56,7 @@ export async function fetchVehicleRecalls(
     window.clearTimeout(timeout);
 
     if (!res.ok) {
-      return { items: curatedItems, liveLoaded: false };
+      return { items: curatedItems, liveLoaded: false, marketScope: 'US_AND_EU' };
     }
 
     const data = (await res.json()) as { results?: NhtsaRecallRaw[] };
@@ -70,21 +69,14 @@ export async function fetchVehicleRecalls(
       remedy: item.Remedy ?? 'Verifica numero telaio (VIN) presso rete ufficiale.',
     }));
 
-    try {
-      const payload: NhtsaCacheEntry = {
-        timestamp: Date.now(),
-        items: liveItems,
-      };
-      localStorage.setItem(cacheKey, JSON.stringify(payload));
-    } catch {
-      // Ignore quota errors
-    }
+    await idbCacheSet(cacheKey, liveItems, CACHE_TTL_MS);
 
     return {
       items: [...curatedItems, ...liveItems],
       liveLoaded: true,
+      marketScope: 'US_AND_EU',
     };
   } catch {
-    return { items: curatedItems, liveLoaded: false };
+    return { items: curatedItems, liveLoaded: false, marketScope: 'US_AND_EU' };
   }
 }

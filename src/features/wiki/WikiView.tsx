@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertOctagon,
+  ArrowLeft,
   Award,
   BookOpen,
   CheckCircle2,
@@ -27,8 +28,8 @@ import { ENGINES_BY_ID, ENGINES_WIKI } from '../../data/engines';
 import { getEngineDeepSpecs } from '../../data/engineEncyclopedia';
 import { fetchVehicleRecalls } from '../../services/nhtsaApi';
 import {
+  fetchEngineSymbolicWiki,
   fetchNhtsaOwnerComplaints,
-  fetchVehicleLiveWiki,
   fetchWikiLiveSearch,
   type LiveWikiSummary,
   type NhtsaComplaintsReport,
@@ -102,6 +103,7 @@ export function WikiView({
   const [selectedEngineId, setSelectedEngineId] = useState<string>(
     focusedEngineId ?? 'vag-19-tdi',
   );
+  const [mobileDetailOpen, setMobileDetailOpen] = useState<boolean>(Boolean(focusedEngineId));
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string | null>(null);
   const [recalls, setRecalls] = useState<RecallItem[]>([]);
   const [recallsLoading, setRecallsLoading] = useState(false);
@@ -132,6 +134,7 @@ export function WikiView({
     if (focusedEngineId && ENGINES_BY_ID[focusedEngineId]) {
       setSelectedEngineId(focusedEngineId);
       setSelectedMilestoneId(null);
+      setMobileDetailOpen(true);
     }
   }, [focusedEngineId]);
 
@@ -183,7 +186,7 @@ export function WikiView({
       const exact = matchingCars.find((c) => c.id === focusedVehicleId);
       if (exact) return exact;
     }
-    return matchingCars[0] ?? CATALOG[0];
+    return matchingCars[0] ?? null;
   }, [matchingCars, focusedVehicleId]);
 
   const activeMilestone = useMemo(
@@ -200,27 +203,46 @@ export function WikiView({
     setRecallsLoading(true);
     setLiveWiki(null);
     setComplaints(null);
-    Promise.all([
-      fetchVehicleRecalls(
-        recallProbeCar.nhtsaMake,
-        recallProbeCar.nhtsaModel,
-        recallProbeCar.nhtsaYear,
-        activeEngine.euRecalls,
-      ),
-      fetchVehicleLiveWiki(recallProbeCar),
-      fetchNhtsaOwnerComplaints(
-        recallProbeCar.nhtsaMake,
-        recallProbeCar.nhtsaModel,
-        recallProbeCar.nhtsaYear,
-      ),
-    ]).then(([res, wikiRes, cmpRes]) => {
-      if (!active) return;
-      setRecalls(res.items);
-      setRecallsLive(res.liveLoaded);
-      setLiveWiki(wikiRes);
-      setComplaints(cmpRes);
-      setRecallsLoading(false);
-    });
+
+    const recallsPromise = recallProbeCar
+      ? fetchVehicleRecalls(
+          recallProbeCar.nhtsaMake,
+          recallProbeCar.nhtsaModel,
+          recallProbeCar.nhtsaYear,
+          activeEngine.euRecalls,
+          recallProbeCar.soldInUsa,
+        )
+      : Promise.resolve({
+          items: activeEngine.euRecalls.map((r) => ({
+            id: r.id,
+            date: r.date,
+            component: r.component,
+            summary: r.summary,
+            remedy: r.remedy,
+            source: 'EU_CURATED' as const,
+          })),
+          liveLoaded: false,
+        });
+
+    const complaintsPromise = recallProbeCar
+      ? fetchNhtsaOwnerComplaints(
+          recallProbeCar.nhtsaMake,
+          recallProbeCar.nhtsaModel,
+          recallProbeCar.nhtsaYear,
+          recallProbeCar.soldInUsa,
+        )
+      : Promise.resolve(null);
+
+    Promise.all([recallsPromise, fetchEngineSymbolicWiki(activeEngine), complaintsPromise]).then(
+      ([res, wikiRes, cmpRes]) => {
+        if (!active) return;
+        setRecalls(res.items);
+        setRecallsLive(res.liveLoaded);
+        setLiveWiki(wikiRes);
+        setComplaints(cmpRes);
+        setRecallsLoading(false);
+      },
+    );
     return () => {
       active = false;
     };
@@ -229,11 +251,14 @@ export function WikiView({
   const qLower = search.trim().toLowerCase();
 
   return (
-    <section className="studio-grid min-h-screen bg-[#08080b] px-4 pb-16 pt-28 sm:px-6">
+    <section className="studio-grid min-h-screen bg-[#08080b] px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
       <div className="mx-auto max-w-7xl space-y-6">
-        <div>
-          <h1 className="font-display hero-title-clamp font-bold text-white">
-            Cerca una macchina
+        <div className={mobileDetailOpen ? 'hidden lg:block' : 'block'}>
+          <span className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-cyan-400">
+            Enciclopedia Tecnica & Codici Motore
+          </span>
+          <h1 className="font-display hero-title-clamp mt-1 font-bold text-white">
+            Wiki Motori & Affidabilità
           </h1>
           <p className="mt-1 max-w-3xl text-sm text-zinc-400">
             Cerca per modello, potenza o codice motore (es.{' '}
@@ -246,16 +271,16 @@ export function WikiView({
         </div>
 
         {/* Search + Tier + Group + Fuel Filters */}
-        <div className="glass-hud rounded-2xl p-4 space-y-3">
+        <div data-tour="wiki-filters" className={`glass-hud space-y-3 rounded-2xl p-4 ${mobileDetailOpen ? 'hidden lg:block' : 'block'}`}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-5">
-              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" />
+              <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-zinc-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cerca auto, motore, CV o sigla (es. TDI 90, 1.3 MJT 75, BKC)..."
-                className="w-full rounded-xl border border-white/10 bg-[#0d0d12] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#0d0d12] py-2.5 pl-9 pr-3 text-base text-white placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -333,17 +358,17 @@ export function WikiView({
                       : 'bg-white/5 text-zinc-400 hover:text-white'
                   }`}
                 >
-                  {f === 'ALL' ? 'Tutte Alim.' : f}
+                  {f === 'ALL' ? 'Tutte' : f}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Main Master-Detail Grid */}
+        {/* Main Master-Detail Grid (su < lg: lista → tap apre dettaglio full-screen con ← Torna alla lista) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Lista Motori */}
-          <div className="space-y-2.5 lg:col-span-4">
+          <div className={`space-y-2.5 lg:col-span-4 ${mobileDetailOpen ? 'hidden lg:block' : 'block'}`}>
             {filteredEngines.map((eng) => {
               const selected = activeEngine.id === eng.id;
               return (
@@ -353,6 +378,8 @@ export function WikiView({
                   onClick={() => {
                     setSelectedEngineId(eng.id);
                     setSelectedMilestoneId(null);
+                    setMobileDetailOpen(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition ${
                     selected
@@ -395,8 +422,21 @@ export function WikiView({
           </div>
 
           {/* Scheda Tecnica & Codici Motore */}
-          <div className="space-y-5 lg:col-span-8">
-            <div className="glass-hud rounded-3xl p-6">
+          <div className={`space-y-5 lg:col-span-8 ${mobileDetailOpen ? 'block' : 'hidden lg:block'}`}>
+            <div className="lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDetailOpen(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                ← Torna alla lista
+              </button>
+            </div>
+            <div className="glass-hud rounded-3xl p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="font-mono-tech text-xs uppercase tracking-widest text-cyan-300">
@@ -462,7 +502,7 @@ export function WikiView({
               )}
 
               {/* Codici Motore Esatti & Modelli Compatibili */}
-              <div className="mt-5 rounded-2xl border border-white/10 bg-black/50 p-4">
+              <div data-tour="wiki-engine-codes" className="mt-5 rounded-2xl border border-white/10 bg-black/50 p-4">
                 <p className="font-mono-tech mb-3 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-cyan-300">
                   <Cpu className="h-3.5 w-3.5" />
                   Codici Motore, Varianti Potenza & Auto Che Lo Montano
@@ -523,10 +563,10 @@ export function WikiView({
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-black/45 p-4">
+                <div data-tour="wiki-forum-reddit" className="rounded-2xl border border-white/10 bg-black/45 p-4">
                   <p className="font-mono-tech flex items-center gap-1.5 text-[11px] uppercase text-cyan-300">
                     <MessageSquareText className="h-3.5 w-3.5" />
-                    Consenso Forum & Reddit
+                    Forum & Reddit
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
                     {activeEngine.forumConsensus}
@@ -544,7 +584,11 @@ export function WikiView({
               </div>
 
               {liveWiki && (
-                <div className="mt-4 rounded-2xl border border-cyan-400/25 bg-cyan-500/5 p-4">
+                <div
+                  data-wiki-encyclopedia-box="true"
+                  data-wiki-symbolic-title={activeEngine.symbolicVehicleTitle}
+                  className="mt-4 rounded-2xl border border-cyan-400/25 bg-cyan-500/5 p-4"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono-tech flex items-center gap-1.5 text-[11px] uppercase text-cyan-300">
                       <Globe className="h-3.5 w-3.5" />
@@ -754,7 +798,7 @@ export function WikiView({
               )}
             </div>
 
-            {/* Live NHTSA + EU Recalls */}
+            {/* Live NHTSA (solo modelli USA) + Bollettini EU */}
             <div className="glass-hud rounded-3xl p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -762,26 +806,42 @@ export function WikiView({
                     Bollettini Sicurezza
                   </span>
                   <h3 className="font-heading text-lg font-bold text-white">
-                    Richiami Ufficiali ({recallProbeCar.brand} {recallProbeCar.model})
+                    {recallProbeCar?.soldInUsa
+                      ? `Richiami Ufficiali EU & NHTSA (USA) — ${recallProbeCar.brand} ${recallProbeCar.model}`
+                      : recallProbeCar
+                        ? `Bollettini Sicurezza EU — ${recallProbeCar.brand} ${recallProbeCar.model}`
+                        : `Bollettini Sicurezza EU — ${activeEngine.symbolicVehicleTitle}`}
                   </h3>
                 </div>
                 <span className="font-mono-tech flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] uppercase text-zinc-300">
                   {recallsLoading ? (
                     <>
-                      <Loader2 className="h-3 w-3 animate-spin" /> Interrogando NHTSA...
+                      <Loader2 className="h-3 w-3 animate-spin" /> Verifica bollettini...
                     </>
+                  ) : !recallProbeCar?.soldInUsa ? (
+                    'Solo Mercato EU · NHTSA USA N/A'
                   ) : recallsLive ? (
-                    'API NHTSA Live + EU Curati'
+                    'API NHTSA (USA) Live + EU Curati'
                   ) : (
                     'Database Richiami EU'
                   )}
                 </span>
               </div>
 
+              {!recallProbeCar?.soldInUsa && (
+                <p className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-500/5 px-3 py-2 text-xs leading-relaxed text-cyan-200/90">
+                  <strong>Nota copertura NHTSA:</strong> questo modello/motorizzazione non è stato
+                  commercializzato negli Stati Uniti, quindi il database NHTSA (USA) non è
+                  applicabile. Sotto sono mostrati i bollettini europei curati; verifica sempre con
+                  il numero telaio (VIN) su Safety Gate UE o rete ufficiale.
+                </p>
+              )}
+
               {recalls.length === 0 && !recallsLoading ? (
                 <p className="mt-3 text-xs text-zinc-400">
-                  Nessun richiamo critico registrato su NHTSA per {recallProbeCar.nhtsaMake}{' '}
-                  {recallProbeCar.nhtsaModel} ({recallProbeCar.nhtsaYear}).
+                  {recallProbeCar?.soldInUsa
+                    ? `Nessun richiamo critico registrato su NHTSA (USA) per ${recallProbeCar.nhtsaMake} ${recallProbeCar.nhtsaModel} (${recallProbeCar.nhtsaYear}).`
+                    : `Nessun bollettino EU critico inserito nel database locale per ${recallProbeCar ? `${recallProbeCar.brand} ${recallProbeCar.model}` : activeEngine.symbolicVehicleTitle}. Controlla sempre tramite VIN presso la casa madre.`}
                 </p>
               ) : (
                 <div className="mt-3 space-y-2.5">
