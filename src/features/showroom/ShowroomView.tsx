@@ -239,6 +239,7 @@ export function ShowroomView({
           </div>
           <button
             type="button"
+            data-tour="showroom-filters-mobile"
             onClick={() => setMobileFiltersOpen((v) => !v)}
             aria-expanded={mobileFiltersOpen}
             className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 px-3.5 py-2 text-xs font-bold text-cyan-200 transition hover:bg-cyan-500/20 md:hidden"

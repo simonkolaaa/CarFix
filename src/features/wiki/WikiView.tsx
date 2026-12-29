@@ -315,7 +315,7 @@ export function WikiView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+          <div data-tour="wiki-fuel-group-filters" className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -368,7 +368,7 @@ export function WikiView({
         {/* Main Master-Detail Grid (su < lg: lista → tap apre dettaglio full-screen con ← Torna alla lista) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Lista Motori */}
-          <div className={`space-y-2.5 lg:col-span-4 ${mobileDetailOpen ? 'hidden lg:block' : 'block'}`}>
+          <div data-tour="wiki-engine-list" className={`space-y-2.5 lg:col-span-4 ${mobileDetailOpen ? 'hidden lg:block' : 'block'}`}>
             {filteredEngines.map((eng) => {
               const selected = activeEngine.id === eng.id;
               return (
@@ -423,7 +423,7 @@ export function WikiView({
 
           {/* Scheda Tecnica & Codici Motore */}
           <div className={`space-y-5 lg:col-span-8 ${mobileDetailOpen ? 'block' : 'hidden lg:block'}`}>
-            <div className="lg:hidden">
+            <div data-tour="wiki-detail-back" className="lg:hidden">
               <button
                 type="button"
                 onClick={() => {

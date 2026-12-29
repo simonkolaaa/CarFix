@@ -120,7 +120,7 @@ body,
 }
 .driver-popover.carfix-driver-popover {
   z-index: 320 !important;
-  max-width: min(92vw, 390px) !important;
+  max-width: min(calc(100vw - 24px), 360px) !important;
   border-radius: 18px !important;
   border: 1px solid rgba(34, 211, 238, 0.35) !important;
   background: linear-gradient(155deg, rgba(16, 18, 26, 0.97), rgba(8, 8, 12, 0.98)) !important;

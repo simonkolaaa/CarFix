@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { driver, type DriveStep, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import type { AppRoute } from '../core/types';
@@ -59,20 +59,38 @@ function isElementActuallyVisible(selector?: string | Element | (() => Element))
   return rect.width > 0 && rect.height > 0;
 }
 
+function pickVisibleSelector(...candidates: string[]): string | undefined {
+  for (const sel of candidates) {
+    if (isElementActuallyVisible(sel)) return sel;
+  }
+  return undefined;
+}
+
 function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[] {
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth < 768;
+
   switch (route) {
-    case 'showroom':
+    case 'showroom': {
+      const filtersSel = pickVisibleSelector(
+        '[data-tour="showroom-filters"]',
+        '[data-tour="showroom-filters-mobile"]',
+      );
       return [
-        {
-          element: '[data-tour="showroom-filters"]',
-          popover: {
-            title: 'Showroom 3D · Filtri Rapidi',
-            description:
-              'Filtra per gruppo costruttore, brand, alimentazione e modello: la selezione si applica subito senza conferme extra.',
-            side: 'bottom',
-            align: 'start',
-          },
-        },
+        ...(filtersSel
+          ? [
+              {
+                element: filtersSel,
+                popover: {
+                  title: 'Showroom 3D · Filtri Rapidi',
+                  description: isNarrow
+                    ? 'Tocca Cambia Auto per filtrare per gruppo, brand, alimentazione e modello: la selezione si applica subito.'
+                    : 'Filtra per gruppo costruttore, brand, alimentazione e modello: la selezione si applica subito senza conferme extra.',
+                  side: 'bottom' as const,
+                  align: isNarrow ? ('end' as const) : ('start' as const),
+                },
+              },
+            ]
+          : []),
         {
           element: '[data-tour="showroom-viewer"]',
           popover: {
@@ -86,24 +104,15 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
         {
           element: '[data-tour="showroom-kpi"]',
           popover: {
-            title: 'KPI & Costo Reale Italia',
+            title: 'KPI, Costo Reale & Azioni',
             description:
-              'Potenza, coppia, 0–100 km/h, affidabilità del motore e stima immediata di Bollo, Superbollo e carburante in Italia.',
-            side: 'left',
-            align: 'center',
-          },
-        },
-        {
-          element: '[data-tour="showroom-actions"]',
-          popover: {
-            title: 'Azioni Rapide',
-            description:
-              'Salva l’auto nel tuo Garage Cloud (richiede accesso), confrontala testa-a-testa in VS oppure aprila nel Simulator e nella Wiki.',
-            side: 'top',
+              'Controlla CV, Nm, 0–100, affidabilità e Bollo/Superbollo Italia; poi salva nel Garage, confronta in VS o apri il Simulator.',
+            side: isNarrow ? 'top' : 'left',
             align: 'center',
           },
         },
       ];
+    }
 
     case 'compare':
       return [
@@ -148,7 +157,7 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
               title: 'Il Mio Garage Protetto',
               description:
                 'Accedi con Google, GitHub o Email per salvare la tua auto reale, sbloccare storico tagliandi, Dyno, Mod Advisor e Cloud Sync.',
-              side: 'top',
+              side: 'bottom',
               align: 'center',
             },
           },
@@ -157,8 +166,18 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
             popover: {
               title: 'Sblocca in un click',
               description:
-                'Clicca qui per aprire l’accesso gratuito e sincronizzare il tuo Garage su carfix_user_state.',
+                'Clicca qui per aprire l’accesso gratuito e sincronizzare il tuo Garage su Supabase UE.',
               side: 'bottom',
+              align: 'center',
+            },
+          },
+          {
+            element: '[data-garage-unlock-highlights="true"]',
+            popover: {
+              title: 'Funzioni Garage Cloud',
+              description:
+                'Storico tagliandi con km reali, Costo Reale Italia, Curva Dyno Stock vs Mod, Mod Advisor e backup JSON.',
+              side: 'top',
               align: 'center',
             },
           },
@@ -172,70 +191,63 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
             description:
               'Usa il VehiclePicker ordinato per registrare la tua vettura personale con chilometraggio e cambio reali.',
             side: 'bottom',
-            align: 'start',
+            align: isNarrow ? 'center' : 'start',
           },
         },
         {
-          element: '[data-tour="garage-dyno-mods"]',
+          element:
+            pickVisibleSelector('[data-tour="garage-dyno-mods"]', '[data-garage-header-actions="true"]') ??
+            '[data-tour="garage-add-car"]',
           popover: {
-            title: 'Dyno Stock vs Mod & Costo Reale',
+            title: 'Dyno Stock vs Mod & Cloud Sync',
             description:
-              'Osserva la curva coppia/potenza aggiornarsi con le modifiche installate e monitora Bollo, Superbollo e carburante.',
+              'Osserva la curva coppia/potenza aggiornarsi con le modifiche installate e sincronizza o esporta il Garage in JSON.',
             side: 'top',
             align: 'center',
           },
         },
         {
-          element: '[data-tour="garage-maintenance"]',
+          element:
+            pickVisibleSelector('[data-tour="garage-maintenance"]', '[data-tour="garage-publish"]') ??
+            '[data-garage-header-actions="true"]',
           popover: {
-            title: 'Tagliandi 7 Categorie & KM',
+            title: 'Tagliandi 7 Categorie & KM Reali',
             description:
-              'Segna gli interventi effettuati per tenere sotto controllo distribuzione, olio, cambio, freni e scadenze.',
+              'Inserisci i km esatti dell’intervento e il costo in € per calcolare le prossime scadenze e pubblicare la tua build.',
             side: 'top',
-            align: 'center',
-          },
-        },
-        {
-          element: '[data-tour="garage-publish"]',
-          popover: {
-            title: 'Pubblica nella Community',
-            description:
-              'Condividi la tua build reale in Build & Mod oppure esporta/sincronizza in cloud in qualsiasi momento.',
-            side: 'bottom',
             align: 'center',
           },
         },
       ];
 
-    case 'simulator':
+    case 'simulator': {
+      const pickerSel = pickVisibleSelector(
+        '[data-tour="sim-vehicle-picker"]',
+        '[data-tour="sim-selectors-mobile"]',
+      );
       return [
-        {
-          element: '[data-tour="sim-vehicle-picker"]',
-          popover: {
-            title: 'Simulator · Scegli l’Auto',
-            description:
-              'Seleziona qualsiasi vettura con Brand → Modello & Motore: architettura cilindri, componenti e telemetria si adattano al motore reale.',
-            side: 'bottom',
-            align: 'start',
-          },
-        },
-        {
-          element: '[data-tour="sim-diagnosis"]',
-          popover: {
-            title: 'Diagnosi Coerenti col Motore',
-            description:
-              'Simula solo guasti tecnicamente compatibili con il powertrain scelto (inclusi i difetti noti Wiki evidenziati con ★).',
-            side: 'bottom',
-            align: 'end',
-          },
-        },
+        ...(pickerSel
+          ? [
+              {
+                element: pickerSel,
+                popover: {
+                  title: 'Simulator · Auto & Diagnosi',
+                  description: isNarrow
+                    ? 'Tocca Scegli Auto & Diagnosi per selezionare vettura e guasti tecnicamente compatibili col suo motore.'
+                    : 'Seleziona vettura e diagnosi coerenti col motore reale (inclusi i difetti noti Wiki evidenziati con ★).',
+                  side: 'bottom' as const,
+                  align: isNarrow ? ('center' as const) : ('start' as const),
+                },
+              },
+            ]
+          : []),
         {
           element: '[data-tour="sim-cad-stage"]',
           popover: {
             title: 'Vista Vano Motore & Viewer 3D CAD',
             description:
               'Passa al Viewer 3D CAD in alluminio spazzolato per ispezionare monoblocco e componenti con lettura live al multimetro.',
-            side: 'right',
+            side: isNarrow ? 'bottom' : 'right',
             align: 'center',
           },
         },
@@ -245,13 +257,90 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
             title: 'Pezzo & Mods · OBD-II · Multimetro',
             description:
               'Seleziona un componente per ispezionarlo nel CAD, monta upgrade, leggi/azzera i codici DTC OBD-II e misura V DC e Ω.',
-            side: 'left',
+            side: isNarrow ? 'top' : 'left',
             align: 'center',
           },
         },
       ];
+    }
 
-    case 'wiki':
+    case 'wiki': {
+      const detailVisible = isElementActuallyVisible('[data-tour="wiki-engine-codes"]');
+      const filtersVisible = isElementActuallyVisible('[data-tour="wiki-filters"]');
+
+      // Su mobile in vista dettaglio full-screen: 3 step sui contenuti visibili del dettaglio
+      if (detailVisible && !filtersVisible) {
+        return [
+          {
+            element: '[data-tour="wiki-detail-back"]',
+            popover: {
+              title: 'Scheda Motore & Lista',
+              description:
+                'Stai esplorando la scheda tecnica completa del motore; usa questo pulsante in alto per tornare all’elenco dei 65 motori.',
+              side: 'bottom',
+              align: 'start',
+            },
+          },
+          {
+            element: '[data-tour="wiki-engine-codes"]',
+            popover: {
+              title: 'Codici Motore (Evita / Consigliato)',
+              description:
+                'Confronta le sigle esatte da libretto (voce P.5) per capire subito quali varianti comprare e quali evitare.',
+              side: 'bottom',
+              align: 'center',
+            },
+          },
+          {
+            element: '[data-tour="wiki-forum-reddit"]',
+            popover: {
+              title: 'Box Forum & Reddit',
+              description:
+                'Sintesi pratica e verificata dei consigli tecnici più utili da officine e proprietari per quel motore.',
+              side: 'top',
+              align: 'center',
+            },
+          },
+        ];
+      }
+
+      // Su mobile in vista lista Master (dettaglio chiuso): 3 step tutti visibili nella schermata lista
+      if (!detailVisible && filtersVisible) {
+        return [
+          {
+            element: '[data-tour="wiki-filters"]',
+            popover: {
+              title: 'Wiki Motori · Ricerca & Affidabilità',
+              description:
+                'Cerca per modello, sigla motore o potenza (es. BKC, EB2, M15A-FXE) e filtra tra Hall of Fame e Hall of Shame.',
+              side: 'bottom',
+              align: 'center',
+            },
+          },
+          {
+            element: '[data-tour="wiki-fuel-group-filters"]',
+            popover: {
+              title: 'Gruppi & Alimentazioni',
+              description:
+                'Filtra rapidamente per costruttore (VAG, Stellantis, Giapponesi, USA) e carburante (Diesel, Benzina, Ibrido, GPL, EV).',
+              side: 'bottom',
+              align: 'center',
+            },
+          },
+          {
+            element: '[data-tour="wiki-engine-list"]',
+            popover: {
+              title: '65 Schede Motori IT/EU',
+              description:
+                'Tocca un motore in lista per aprire codici da libretto (Evita/Consigliato), timeline guasti, Forum & Reddit e richiami.',
+              side: 'top',
+              align: 'center',
+            },
+          },
+        ];
+      }
+
+      // Desktop (lista + dettaglio visibili insieme): 3 step completi
       return [
         {
           element: '[data-tour="wiki-filters"]',
@@ -284,6 +373,7 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
           },
         },
       ];
+    }
 
     case 'euro':
       return [
@@ -328,7 +418,7 @@ function getSectionSteps(route: AppRoute, isAuthenticated: boolean): DriveStep[]
             description:
               'Filtra le build per tag o passa alla Guida Modifiche per scoprire costi, sound, prestazioni e legalità in Italia.',
             side: 'bottom',
-            align: 'start',
+            align: isNarrow ? 'center' : 'start',
           },
         },
         {
@@ -364,9 +454,116 @@ export function GuidedTour({
 }: GuidedTourProps) {
   const driverRef = useRef<Driver | null>(null);
   const autoLaunchedGeneralRef = useRef(false);
+  const [generalTourDone, setGeneralTourDone] = useState<boolean>(() => isTourDismissed());
+
+  // Ref sempre aggiornati per evitare closure stantie nei callback asincroni di driver.js
+  const activeRouteRef = useRef<AppRoute>(activeRoute);
+  activeRouteRef.current = activeRoute;
+  const isAuthenticatedRef = useRef<boolean>(isAuthenticated);
+  isAuthenticatedRef.current = isAuthenticated;
+
+  // Se l'utente clicca esplicitamente "Non mostrare più" sul Tour Generale,
+  // non forziamo il mini-tour sulla sezione corrente subito dopo.
+  const suppressAutoSectionForRouteRef = useRef<AppRoute | null>(null);
+  const chainTimerRef = useRef<number | null>(null);
+  const cancelAutoTimerRef = useRef<number | null>(null);
+
+  const clearPendingTimers = useCallback(() => {
+    if (chainTimerRef.current !== null) {
+      window.clearTimeout(chainTimerRef.current);
+      chainTimerRef.current = null;
+    }
+    if (cancelAutoTimerRef.current !== null) {
+      window.clearTimeout(cancelAutoTimerRef.current);
+      cancelAutoTimerRef.current = null;
+    }
+  }, []);
+
+  const launchSectionTour = useCallback(
+    (route: AppRoute, markDismissOnEnd = true) => {
+      clearPendingTimers();
+      driverRef.current?.destroy();
+
+      const rawSteps = getSectionSteps(route, isAuthenticatedRef.current);
+      const visibleSteps = rawSteps.filter((st) => isElementActuallyVisible(st.element));
+      const stepsToRun: DriveStep[] =
+        visibleSteps.length > 0
+          ? visibleSteps
+          : [
+              {
+                popover: {
+                  title: `Guida sezione · ${route.toUpperCase()}`,
+                  description:
+                    'Usa i filtri in alto per scegliere la tua configurazione ed esplorare tutti gli strumenti di questa sezione.',
+                  align: 'center',
+                },
+              },
+            ];
+
+      const d = driver({
+        showProgress: true,
+        animate: true,
+        smoothScroll: true,
+        allowClose: true,
+        overlayOpacity: 0.68,
+        stagePadding: 8,
+        stageRadius: 16,
+        popoverClass: 'carfix-driver-popover',
+        nextBtnText: 'Avanti →',
+        prevBtnText: '← Indietro',
+        doneBtnText: 'Fine ✓',
+        progressText: '{{current}} / {{total}}',
+        onHighlightStarted: (element) => {
+          if (element instanceof HTMLElement) {
+            element.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+            window.requestAnimationFrame(() => {
+              if (d.isActive()) {
+                d.refresh();
+              }
+            });
+          }
+        },
+        onDestroyed: () => {
+          if (markDismissOnEnd) {
+            dismissSectionTourPermanently(route);
+          }
+        },
+        onPopoverRender: (popover, { state }) => {
+          const idx = state.activeIndex ?? 0;
+          if (idx === 0) {
+            popover.previousButton.style.display = 'none';
+            const footer = popover.footer;
+            if (!footer.querySelector('[data-carfix-section-tour-dismiss="true"]')) {
+              const dismissBtn = document.createElement('button');
+              dismissBtn.type = 'button';
+              dismissBtn.setAttribute('data-carfix-section-tour-dismiss', 'true');
+              dismissBtn.textContent = 'Non mostrare più';
+              dismissBtn.className = 'carfix-tour-dismiss-btn';
+              dismissBtn.addEventListener('click', () => {
+                dismissSectionTourPermanently(route);
+                d.destroy();
+              });
+              footer.prepend(dismissBtn);
+            }
+          } else {
+            popover.previousButton.style.display = '';
+          }
+        },
+        steps: stepsToRun,
+      });
+
+      driverRef.current = d;
+      d.drive();
+    },
+    [clearPendingTimers],
+  );
 
   const launchGeneralTour = useCallback(() => {
+    clearPendingTimers();
     driverRef.current?.destroy();
+
+    let dismissedExplicitly = false;
+    let completedToLastStep = false;
 
     const welcomeStep: DriveStep = {
       popover: {
@@ -451,8 +648,49 @@ export function GuidedTour({
       prevBtnText: '← Indietro',
       doneBtnText: 'Fine ✓',
       progressText: '{{current}} / {{total}}',
+      onNextClick: (_el, _step, opts) => {
+        if (opts.driver.isLastStep()) {
+          completedToLastStep = true;
+          opts.driver.destroy();
+        } else {
+          opts.driver.moveNext();
+        }
+      },
       onDestroyed: () => {
         dismissTourPermanently();
+        const currentRoute = activeRouteRef.current;
+
+        if (dismissedExplicitly || !completedToLastStep) {
+          // Chiusura esplicita ("Non mostrare più" o X/Esc): non forzare subito il mini-tour
+          suppressAutoSectionForRouteRef.current = currentRoute;
+          setGeneralTourDone(true);
+          return;
+        }
+
+        // Completamento regolare sull'ultima scheda: concatena il mini-tour da 3 step dopo ~380ms
+        suppressAutoSectionForRouteRef.current = null;
+        setGeneralTourDone(true);
+
+        const canAutoChain =
+          !(currentRoute === 'garage' && !isAuthenticatedRef.current) &&
+          !isSectionTourDismissed(currentRoute);
+
+        if (canAutoChain) {
+          if (chainTimerRef.current !== null) {
+            window.clearTimeout(chainTimerRef.current);
+          }
+          chainTimerRef.current = window.setTimeout(() => {
+            chainTimerRef.current = null;
+            if (driverRef.current?.isActive()) return;
+            const latestRoute = activeRouteRef.current;
+            if (
+              !(latestRoute === 'garage' && !isAuthenticatedRef.current) &&
+              !isSectionTourDismissed(latestRoute)
+            ) {
+              launchSectionTour(latestRoute, true);
+            }
+          }, 380);
+        }
       },
       onPopoverRender: (popover, { state }) => {
         const idx = state.activeIndex ?? 0;
@@ -468,6 +706,8 @@ export function GuidedTour({
             dismissBtn.textContent = 'Non mostrare più';
             dismissBtn.className = 'carfix-tour-dismiss-btn';
             dismissBtn.addEventListener('click', () => {
+              dismissedExplicitly = true;
+              suppressAutoSectionForRouteRef.current = activeRouteRef.current;
               dismissTourPermanently();
               d.destroy();
             });
@@ -482,79 +722,16 @@ export function GuidedTour({
 
     driverRef.current = d;
     d.drive();
-  }, []);
-
-  const launchSectionTour = useCallback(
-    (route: AppRoute, markDismissOnEnd = true) => {
-      driverRef.current?.destroy();
-      const rawSteps = getSectionSteps(route, isAuthenticated);
-      const visibleSteps = rawSteps.filter((st) => isElementActuallyVisible(st.element));
-      const stepsToRun: DriveStep[] =
-        visibleSteps.length > 0
-          ? visibleSteps
-          : [
-              {
-                popover: {
-                  title: `Guida sezione · ${route.toUpperCase()}`,
-                  description:
-                    'Usa i filtri in alto per scegliere la tua configurazione ed esplorare tutti gli strumenti di questa sezione.',
-                  align: 'center',
-                },
-              },
-            ];
-
-      const d = driver({
-        showProgress: true,
-        animate: true,
-        allowClose: true,
-        overlayOpacity: 0.68,
-        stagePadding: 8,
-        stageRadius: 16,
-        popoverClass: 'carfix-driver-popover',
-        nextBtnText: 'Avanti →',
-        prevBtnText: '← Indietro',
-        doneBtnText: 'Fine ✓',
-        progressText: '{{current}} / {{total}}',
-        onDestroyed: () => {
-          if (markDismissOnEnd) {
-            dismissSectionTourPermanently(route);
-          }
-        },
-        onPopoverRender: (popover, { state }) => {
-          const idx = state.activeIndex ?? 0;
-          if (idx === 0) {
-            popover.previousButton.style.display = 'none';
-            const footer = popover.footer;
-            if (!footer.querySelector('[data-carfix-section-tour-dismiss="true"]')) {
-              const dismissBtn = document.createElement('button');
-              dismissBtn.type = 'button';
-              dismissBtn.setAttribute('data-carfix-section-tour-dismiss', 'true');
-              dismissBtn.textContent = 'Non mostrare più';
-              dismissBtn.className = 'carfix-tour-dismiss-btn';
-              dismissBtn.addEventListener('click', () => {
-                dismissSectionTourPermanently(route);
-                d.destroy();
-              });
-              footer.prepend(dismissBtn);
-            }
-          } else {
-            popover.previousButton.style.display = '';
-          }
-        },
-        steps: stepsToRun,
-      });
-
-      driverRef.current = d;
-      d.drive();
-    },
-    [isAuthenticated],
-  );
+  }, [clearPendingTimers, launchSectionTour]);
 
   // 1. Avvio automatico Tour Generale alla prima visita dopo fine intro
   useEffect(() => {
     const tryAutoLaunch = () => {
       if (autoLaunchedGeneralRef.current) return;
-      if (isTourDismissed()) return;
+      if (isTourDismissed()) {
+        setGeneralTourDone(true);
+        return;
+      }
       const played = Boolean(
         (window as unknown as { __carfixIntroPlayed?: boolean }).__carfixIntroPlayed,
       );
@@ -573,61 +750,69 @@ export function GuidedTour({
     };
   }, [introDone, launchGeneralTour]);
 
-  // 2. Avvio automatico Mini-Tour contestuale SOLO alla prima visita di una sezione (dopo che il Tour Generale è completato/saltato)
-  const cancelAutoTimerRef = useRef<number | null>(null);
+  // 2. Listener chiusura tour attivo (es. quando si apre il popover ? in Navbar)
   useEffect(() => {
     const onCloseActive = () => {
-      if (cancelAutoTimerRef.current !== null) {
-        window.clearTimeout(cancelAutoTimerRef.current);
-        cancelAutoTimerRef.current = null;
-      }
+      clearPendingTimers();
       if (driverRef.current?.isActive()) {
         driverRef.current.destroy();
       }
     };
     window.addEventListener('carfix:close-active-tour', onCloseActive);
     return () => window.removeEventListener('carfix:close-active-tour', onCloseActive);
-  }, []);
+  }, [clearPendingTimers]);
 
+  // 3. Avvio automatico Mini-Tour contestuale alla prima visita di ogni sezione
+  //    (reagisce anche subito al cambiamento di stato `generalTourDone`)
   useEffect(() => {
-    if (!introDone) return;
-    if (!isTourDismissed()) return;
+    if (
+      suppressAutoSectionForRouteRef.current !== null &&
+      suppressAutoSectionForRouteRef.current !== activeRoute
+    ) {
+      suppressAutoSectionForRouteRef.current = null;
+    }
+
+    if (!introDone || !generalTourDone) return;
+    if (suppressAutoSectionForRouteRef.current === activeRoute) return;
     if (activeRoute === 'garage' && !isAuthenticated) return;
     if (isSectionTourDismissed(activeRoute)) return;
+    if (chainTimerRef.current !== null) return;
 
     const timer = window.setTimeout(() => {
       cancelAutoTimerRef.current = null;
-      // Non sovrapporre se un tour è già attivo
       if (driverRef.current?.isActive()) return;
+      if (isSectionTourDismissed(activeRoute)) return;
       launchSectionTour(activeRoute, true);
-    }, 450);
+    }, 400);
     cancelAutoTimerRef.current = timer;
 
     return () => {
       window.clearTimeout(timer);
       if (cancelAutoTimerRef.current === timer) cancelAutoTimerRef.current = null;
     };
-  }, [activeRoute, introDone, isAuthenticated, launchSectionTour]);
+  }, [activeRoute, introDone, generalTourDone, isAuthenticated, launchSectionTour]);
 
-  // 3. Riavvio manuale Tour Generale dal popover ? in Navbar
+  // 4. Riavvio manuale Tour Generale dal popover ? in Navbar
   useEffect(() => {
     if (restartNonce > 0) {
       launchGeneralTour();
     }
   }, [restartNonce, launchGeneralTour]);
 
-  // 4. Riavvio manuale Mini-Tour della sezione corrente dal popover ? in Navbar
+  // 5. Riavvio manuale Mini-Tour della sezione corrente dal popover ? in Navbar
   useEffect(() => {
     if (sectionTourNonce > 0) {
+      suppressAutoSectionForRouteRef.current = null;
       launchSectionTour(activeRoute, true);
     }
   }, [sectionTourNonce, activeRoute, launchSectionTour]);
 
   useEffect(() => {
     return () => {
+      clearPendingTimers();
       driverRef.current?.destroy();
     };
-  }, []);
+  }, [clearPendingTimers]);
 
   return null;
 }

@@ -28,12 +28,20 @@ async function main() {
     await pageD.goto(URL, { waitUntil: 'domcontentloaded' });
     await pageD.waitForTimeout(700);
 
-    // Verifica GuidedTour Step 1/5 centrato, senza Indietro, con Inizia -> e Non mostrare più
+    // Verifica GuidedTour Step 1/5 centrato, senza Indietro, completamento e chaining automatico -> Mini-Tour 3 step
     const popover = pageD.locator('.carfix-driver-popover');
     assert(await popover.isVisible(), '[desktop] GuidedTour Step 1/5 aperto automaticamente dopo intro');
     const prevVisible = await popover.locator('.driver-popover-prev-btn').isVisible();
     assert(!prevVisible, '[desktop] Step 1/5 nasconde pulsante Indietro');
-    await dismissTourIfOpen(pageD);
+    for (let i = 0; i < 5; i++) {
+      await popover.locator('.driver-popover-next-btn').click();
+      await pageD.waitForTimeout(220);
+    }
+    await popover.waitFor({ state: 'visible', timeout: 1800 });
+    const miniProgressD = await popover.locator('.driver-popover-progress-text').innerText();
+    assert(miniProgressD.includes('1 / 3'), `[desktop] Chaining automatico -> Mini-Tour 3 step (${miniProgressD})`);
+    await pageD.locator('[data-carfix-section-tour-dismiss="true"]').click();
+    await pageD.waitForTimeout(200);
 
     // Verifica AuthModal su desktop 1366x768: Google + GitHub affiancati, ZERO scroll verticale
     await pageD.getByRole('button', { name: 'Accedi' }).click();
