@@ -350,7 +350,7 @@ export function Navbar({
                   <div>
                     <span className="block">Tour generale CarFix</span>
                     <span className="font-mono-tech block text-[9px] font-normal text-zinc-400">
-                      Panoramica completa 5 step
+                      Panoramica generale
                     </span>
                   </div>
                 </button>
@@ -358,6 +358,7 @@ export function Navbar({
             )}
             <button
               type="button"
+              data-tour="mobile-menu-trigger"
               aria-label={drawerOpen ? 'Chiudi menu di navigazione' : 'Apri menu di navigazione'}
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"

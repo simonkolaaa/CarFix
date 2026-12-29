@@ -53,6 +53,8 @@ function isElementActuallyVisible(selector?: string | Element | (() => Element))
   if (!selector || typeof selector !== 'string') return true;
   const el = document.querySelector(selector);
   if (!el) return false;
+  const style = window.getComputedStyle(el);
+  if (style.display === 'none' || style.visibility === 'hidden') return false;
   const rect = el.getBoundingClientRect();
   return rect.width > 0 && rect.height > 0;
 }
@@ -366,6 +368,77 @@ export function GuidedTour({
   const launchGeneralTour = useCallback(() => {
     driverRef.current?.destroy();
 
+    const welcomeStep: DriveStep = {
+      popover: {
+        title: 'Benvenuto su CarFix!',
+        description:
+          'Esplora 135 auto in 3D, confronta prestazioni e costi reali in Italia, testa motori nel Simulator CAD e consulta la Wiki Affidabilità. Tutto funziona subito da ospite; con l’account gratuito (Email, Google o GitHub) sblocchi Il Mio Garage Cloud e la Community live.',
+        align: 'center',
+      },
+    };
+
+    const mobileMenuStep: DriveStep = {
+      element: '[data-tour="mobile-menu-trigger"]',
+      popover: {
+        title: 'Menu Sezioni',
+        description:
+          'Tocca le tre linee (☰) per accedere a tutte le sezioni: Showroom 3D, VS, Il Mio Garage, Simulator, Wiki Motori, Euro 0→7 e Build & Mod.',
+        side: 'bottom',
+        align: 'end',
+      },
+    };
+
+    const desktopNavSteps: DriveStep[] = [
+      {
+        element: '[data-tour-step="showroom-vs"]',
+        popover: {
+          title: 'Showroom 3D & Confronto VS',
+          description:
+            'Seleziona marca, alimentazione e generazione per esplorare il modello verificato per telaio, attivare Focus 3D e confrontare 2 auto testa-a-testa in modalità VS.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour-step="garage-dyno"]',
+        popover: {
+          title: 'Il Mio Garage & Dyno',
+          description:
+            'Accedi gratuitamente per salvare la tua auto reale, monitorare le 7 categorie di manutenzione, usare il Mod Advisor (+CV/+Nm) e vedere la curva Dyno Stock vs Mod in cloud.',
+          side: 'bottom',
+          align: 'center',
+        },
+      },
+      {
+        element: '[data-tour-step="simulator"]',
+        popover: {
+          title: 'Engine Bay Simulator',
+          description:
+            'Scegli qualsiasi auto, simula solo guasti coerenti con il suo motore, alterna Vista Vano Motore e Viewer 3D CAD stile scansione laser e osserva la curva Dyno in tempo reale.',
+          side: 'bottom',
+          align: 'center',
+        },
+      },
+      {
+        element: '[data-tour-step="wiki-community"]',
+        popover: {
+          title: 'Wiki Motori, Euro 0→7 & Build',
+          description:
+            'Scopri i codici motore migliori/da evitare, controlla la Minimappa Italia ZTL 2026 e condividi build nella Community. Premi ? nella navbar per rilanciare la guida di ogni sezione!',
+          side: 'bottom',
+          align: 'end',
+        },
+      },
+    ];
+
+    const isMobileHamburgerVisible = isElementActuallyVisible('[data-tour="mobile-menu-trigger"]');
+    const visibleDesktopSteps = desktopNavSteps.filter((st) =>
+      isElementActuallyVisible(st.element),
+    );
+    const generalSteps: DriveStep[] = isMobileHamburgerVisible
+      ? [welcomeStep, mobileMenuStep, ...visibleDesktopSteps]
+      : [welcomeStep, ...visibleDesktopSteps];
+
     const d = driver({
       showProgress: true,
       animate: true,
@@ -404,56 +477,7 @@ export function GuidedTour({
           popover.previousButton.style.display = '';
         }
       },
-      steps: [
-        {
-          popover: {
-            title: 'Benvenuto su CarFix!',
-            description:
-              'Esplora 135 auto in 3D, confronta prestazioni e costi reali in Italia, testa motori nel Simulator CAD e consulta la Wiki Affidabilità. Tutto funziona subito da ospite; con l’account gratuito (Email, Google o GitHub) sblocchi Il Mio Garage Cloud e la Community live.',
-            align: 'center',
-          },
-        },
-        {
-          element: '[data-tour-step="showroom-vs"]',
-          popover: {
-            title: 'Showroom 3D & Confronto VS',
-            description:
-              'Seleziona marca, alimentazione e generazione per esplorare il modello verificato per telaio, attivare Focus 3D e confrontare 2 auto testa-a-testa in modalità VS.',
-            side: 'bottom',
-            align: 'start',
-          },
-        },
-        {
-          element: '[data-tour-step="garage-dyno"]',
-          popover: {
-            title: 'Il Mio Garage & Dyno',
-            description:
-              'Accedi gratuitamente per salvare la tua auto reale, monitorare le 7 categorie di manutenzione, usare il Mod Advisor (+CV/+Nm) e vedere la curva Dyno Stock vs Mod in cloud.',
-            side: 'bottom',
-            align: 'center',
-          },
-        },
-        {
-          element: '[data-tour-step="simulator"]',
-          popover: {
-            title: 'Engine Bay Simulator',
-            description:
-              'Scegli qualsiasi auto, simula solo guasti coerenti con il suo motore, alterna Vista Vano Motore e Viewer 3D CAD stile scansione laser e osserva la curva Dyno in tempo reale.',
-            side: 'bottom',
-            align: 'center',
-          },
-        },
-        {
-          element: '[data-tour-step="wiki-community"]',
-          popover: {
-            title: 'Wiki Motori, Euro 0→7 & Build',
-            description:
-              'Scopri i codici motore migliori/da evitare, controlla la Minimappa Italia ZTL 2026 e condividi build nella Community. Premi ? nella navbar per rilanciare la guida di ogni sezione!',
-            side: 'bottom',
-            align: 'end',
-          },
-        },
-      ],
+      steps: generalSteps,
     });
 
     driverRef.current = d;
